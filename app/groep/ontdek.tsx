@@ -14,6 +14,7 @@ import {
   VOERTALEN,
   type Voertaal,
 } from '@/modules/buddies';
+import { reportError } from '@/lib/observability';
 import { categorieLabels } from '@/modules/goals';
 import { CATEGORIEEN_IN_KEUZEVOLGORDE, type Categorie } from '@/shared/categorieen';
 import { t, tAantal } from '@/shared/i18n';
@@ -90,10 +91,15 @@ export default function GroepenOntdekken() {
     readonly rijen: readonly OntdekteGroep[];
     readonly meer: boolean;
     readonly pagina: number;
-  }>({ sleutel, rijen: [], meer: false, pagina: 0 });
+  }>({ sleutel: '', rijen: [], meer: false, pagina: 0 });
+  // ⚠️ Begint op een lege sleutel en niet op `sleutel` (QS8-1078). Met de sleutel van het beginfilter erin hoorde deze
+  //    lege stand bij "alles|alles", en dan kwam `meer` uit hier (`false`) en niet uit de eerste pagina: de knop "Meer
+  //    groepen" verscheen bij het standaardfilter nooit. 📏 Gevonden doordat de test van QS8-1078 hem niet kon indrukken.
 
   const [laadtMeer, setLaadtMeer] = useState(false);
-  const [meerFout, setMeerFout] = useState<string | null>(null);
+  // ⚠️ Een vlag en geen tekst (QS8-1078): wat er op het scherm komt, is altijd de catalogustekst. Een `Error` uit een
+  //    lager laag droeg hier zijn technische `message` mee naar het scherm, onvertaald.
+  const [meerFout, setMeerFout] = useState(false);
 
   const bijDitFilter = vervolg.sleutel === sleutel ? vervolg : null;
   const rijen = [...(eerste?.rijen ?? []), ...(bijDitFilter?.rijen ?? [])];
@@ -135,7 +141,7 @@ export default function GroepenOntdekken() {
   async function laadMeer() {
     const volgende = (bijDitFilter?.pagina ?? 0) + 1;
     setLaadtMeer(true);
-    setMeerFout(null);
+    setMeerFout(false);
 
     try {
       const uitkomst = await fetchOntdekteGroepen(
@@ -150,7 +156,11 @@ export default function GroepenOntdekken() {
         pagina: volgende,
       });
     } catch (f: unknown) {
-      setMeerFout(f instanceof Error ? f.message : t('ontdek.laden_mislukt'));
+      // ⚠️ De technische melding gaat naar het logboek en nooit naar het scherm (QS8-1078). Een mislukte RPC meldt
+      //    `fetchOntdekteGroepen()` zelf al; die komt hier nog eens langs, en dat neemt deze vorm voor lief: alleen zo
+      //    ziet Sentry ook een fout die niet uit de RPC komt.
+      reportError(f, 'groups.discover_more');
+      setMeerFout(true);
     } finally {
       setLaadtMeer(false);
     }
@@ -225,7 +235,7 @@ export default function GroepenOntdekken() {
         )}
       </AsyncView>
 
-      {meerFout === null ? null : <Caption danger>{meerFout}</Caption>}
+      {meerFout ? <Caption danger>{t('ontdek.laden_mislukt')}</Caption> : null}
 
       {meer ? (
         <Button symbool="chevron-down"

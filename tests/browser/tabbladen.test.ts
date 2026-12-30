@@ -286,11 +286,16 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
     await knop(p, 'Bevestigen').click({ timeout: 10_000 });
     await verwacht(p, 'Drie rondjes');
   }
+  /**
+   * ⚠️ QS8-1091: de namen komen uit de catalogus en niet als letterlijke tekst, zodat een andere formulering de test niet
+   * stil laat zoeken naar iets wat er niet meer staat.
+   */
+  const HEB_AL_ACCOUNT = nl['aanmelden.heb_al_account'];
   async function logInAlsAnder(p: Pagina): Promise<void> {
-    if ((await zichtbaar(p, 'Ik heb al een account').count()) > 0) await zichtbaar(p, 'Ik heb al een account').click();
-    await p.getByLabel('E-mailadres', { exact: true }).fill('ander@example.test');
-    await p.getByLabel('Wachtwoord', { exact: true }).fill('verzonnen-en-nergens-geldig');
-    await knop(p, 'Inloggen').click({ timeout: 10_000 });
+    await knop(p, HEB_AL_ACCOUNT).click({ timeout: 10_000 });
+    await p.getByLabel(nl['aanmelden.email'], { exact: true }).fill('ander@example.test');
+    await p.getByLabel(nl['aanmelden.wachtwoord'], { exact: true }).fill('verzonnen-en-nergens-geldig');
+    await knop(p, nl['aanmelden.knop_inloggen']).click({ timeout: 10_000 });
     await verwacht(p, VANDAAG);
   }
 
@@ -313,7 +318,9 @@ describe.skipIf(!meetbaar || pw === null)('twee tabbladen tegelijk gemount', () 
         // Sinds QS8-1038 staat Uitloggen onder Account op Profiel: dezelfde weg die een gebruiker loopt.
         await knop(uitlogger, 'Account').click({ timeout: 15_000 });
         await knop(uitlogger, 'Uitloggen').click({ timeout: 15_000 });
-        await pagina.getByLabel('Wachtwoord', { exact: true }).waitFor({ timeout: 15_000 });
+        // ⚠️ QS8-1091: sinds QS8-1063 (K06) komt wie uitlogt op het welkomstscherm en niet op het aanmeldformulier. Hier
+        // stond tot QS8-1091 een wacht op het wachtwoordveld, en die liep zes dagen lang vast op een scherm zonder dat veld.
+        await knop(pagina, HEB_AL_ACCOUNT).waitFor({ timeout: 15_000 });
         await pagina.waitForTimeout(500);
         expect([...openKanalen.entries()], 'na het uitloggen').toEqual([]);
 

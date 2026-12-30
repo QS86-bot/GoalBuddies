@@ -43,12 +43,21 @@ function zonderCommentaar(tekst: string): string {
 
 const code = zonderCommentaar(bron);
 
+/**
+ * De lader van het koppelblok — QS8-1058. Sinds dat issue vraagt het scherm `laadKoppelbaar()`, en die vraagt
+ * `fetchKoppelbareDoelen()` plus, bij een lege lijst, of er een actief doel is. De belofte van QS8-342 loopt dus over
+ * twee bestanden, en deze test leest ze allebei: anders verhuist de grendel niet mee met de vraag.
+ */
+const lader = zonderCommentaar(readFileSync(join(WORTEL, 'src', 'schermen', 'groep', 'koppelbaar.ts'), 'utf8'));
+
 describe('het koppelscherm vraagt de koppelbare doelen', () => {
-  it('roept `fetchKoppelbareDoelen` aan', () => {
+  it('roept `fetchKoppelbareDoelen` aan, via `laadKoppelbaar`', () => {
+    expect(code, 'het koppelblok hoort zijn lijst via `laadKoppelbaar()` te vragen — zie QS8-1058').toContain('laadKoppelbaar(');
     expect(
-      code,
+      lader,
       'het koppelblok hoort de serverzijdig uitgesloten lijst te vragen — zie QS8-342',
     ).toContain('fetchKoppelbareDoelen(');
+    expect(lader.includes('fetchDoelen('), 'ook de lader hoort `fetchDoelen()` niet te gebruiken — QS8-342').toBe(false);
   });
 
   it('vraagt nergens meer `fetchDoelen` op, want dat gaf pagina 0', () => {

@@ -54,6 +54,20 @@ export const UITGELOGDE_WORTELS: readonly string[] = ['welkom', 'aanmelden', 'wa
 
 export const NA_ONBOARDING_BEREIKBAAR: readonly string[] = ['vragenlijst'];
 
+/**
+ * Routes die met een sessie bereikbaar blijven, ook zonder afgeronde onboarding en zonder naam — QS8-1083.
+ *
+ * ⚠️⚠️ **Dit is het wisrecht.** Tot QS8-1083 stuurde de wacht `/instellingen/account` door naar
+ *    `/onboarding/uitleg` of `/onboarding/naam`, en een account zonder naam kon zichzelf dus niet opzeggen
+ *    en niet eens uitloggen. Het paneel daar doet alleen die twee dingen (`AccountPaneel` in
+ *    `src/schermen/instellingen/Instellingenscherm.tsx`) en heeft geen naam nodig.
+ *
+ * ⚠️ **Met opzet één route en geen wortel.** De rest van `instellingen` gaat over een profiel dat er nog niet
+ *    is (week-startdag, tijdzone, groepszichtbaarheid); wie hier iets aan toevoegt, zegt dat dat scherm ook
+ *    vóór de onboarding zin heeft, en dat is een besluit.
+ */
+export const ZONDER_ONBOARDING_BEREIKBAAR: readonly (readonly [string, string])[] = [['instellingen', 'account']];
+
 /** Wat de wacht weet op het moment dat hij beslist. */
 export interface Routestand {
   readonly heeftSessie: boolean;
@@ -90,6 +104,21 @@ export const NA_AFRONDEN_BESTEMMINGEN = ['/doel/plan', '/doel/proefplan'] as con
 
 export type NaAfronden = (typeof NA_AFRONDEN_BESTEMMINGEN)[number];
 
+/**
+ * Het tweede segment zoals het in de adresbalk staat, en niet zoals het bestand heet — QS8-1083.
+ *
+ * ⚠️⚠️ **De naad waar deze route op stukliep.** `useSegments()` geeft de bestandsnamen: op
+ *    `/instellingen/account` is dat `['instellingen', '[onderdeel]']`. Een toets op `tak === 'account'`
+ *    is dan in elke unittest groen en in de app nooit waar. Alleen bij een dynamisch segment (`[…]`) lezen we
+ *    het pad; elk ander segment blijft wat het was, zodat `(tabs)` en de onboarding niet verschuiven.
+ */
+export function echteTak(wortel: string, tak: string, pad: string | undefined): string {
+  if (pad === undefined || !/^\[.+\]$/.test(tak)) return tak;
+  const delen = pad.split('/').filter((d) => d !== '');
+  const i = delen.indexOf(wortel);
+  return i < 0 ? tak : (delen[i + 1] ?? '');
+}
+
 export function bestemmingVoor(stand: Routestand): Bestemming {
   const opAanmelden = UITGELOGDE_WORTELS.includes(stand.wortel);
   const inOnboarding = stand.wortel === 'onboarding';
@@ -108,6 +137,9 @@ export function bestemmingVoor(stand: Routestand): Bestemming {
   // ⚠️ De tak die 28-08 ontbrak. Blijf staan waar je bent: het scherm eronder
   //    heeft zijn eigen foutstaat met een opnieuw-knop (onwrikbare regel 16).
   if (stand.profielFout !== null && stand.profielFout !== undefined) return null;
+
+  // ⚠️ Vóór de onboarding- en naamtoets: opzeggen hangt niet aan een naam (QS8-1083).
+  if (ZONDER_ONBOARDING_BEREIKBAAR.some(([w, t]) => w === stand.wortel && t === stand.tak)) return null;
 
   if (!stand.isOnboarded) return inOnboarding ? null : '/onboarding/uitleg';
 

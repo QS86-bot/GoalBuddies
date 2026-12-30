@@ -113,13 +113,15 @@ describe.skipIf(!rlsTestsConfigured)('de lijst Geblokkeerd en de naam — QS8-10
     expect((await rijVanBram())?.display_name).toBeNull();
   }, TIMEOUT);
 
-  it('vindbaar maar hij blokkeerde jou: geen naam, want dat verraadt zijn blokkade', async () => {
+  // ⚠️ QS8-1084 (0450) draaide dit om. Wie jou blokkeerde vind je sinds dan via zoeken, dus de naam staat erbij zoals
+  //    bij elke vindbare vreemde; zonder naam verried de lijst wat de zoeklijst niet meer verraadt.
+  it('vindbaar en hij blokkeerde jou: de naam staat erbij, zoals bij elke vindbare vreemde', async () => {
     zetVindbaar(true);
     const hij = await bram.db.rpc('blokkeer', { p_user: anna.id });
     expect(hij.data).toEqual({ ok: true });
     try {
       await blokkeerBram();
-      expect((await rijVanBram())?.display_name).toBeNull();
+      expect((await rijVanBram())?.display_name).toBe('Bram Geheim');
     } finally {
       await bram.db.rpc('deblokkeer', { p_user: anna.id });
     }
