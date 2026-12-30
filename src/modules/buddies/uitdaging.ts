@@ -25,18 +25,37 @@ const actiefSchema = z.object({
   starts_on: z.string(),
   ends_on: z.string(),
   regels: z.string().nullable(),
-  /** Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft, of (0447) nog geen naam. */
+  /**
+   * Alleen gevuld bij een afspraak (0398). `null` als de schrijver geen account meer heeft, (0447) nog geen naam,
+   * of (0449) geen lid meer is van deze groep.
+   */
   schrijver: z.string().nullable(),
   /**
    * QS8-1074 (0447): bestaat de schrijver nog? Scheidt "geen account" van "nog geen naam". Zonder deze sleutel las de
    * client een schrijver zonder naam als oud-lid en verborg hij de meldknop. Ontbreekt hij (oudere server), dan `false`.
    */
   schrijver_bestaat: z.boolean().optional().default(false),
+  /**
+   * QS8-1082 (0449): het account bestaat nog, maar de starter is geen lid meer van deze groep. De database geeft dan
+   * geen naam; hier wordt het "Een oud-lid", en omdat `schrijver` dan gevuld is blijft de meldknop staan (besluit
+   * Quinten 30-12: de tekst blijft voor de groep zichtbaar, dus melden moet kunnen). Ontbreekt hij, dan `false`.
+   */
+  schrijver_vertrokken: z.boolean().optional().default(false),
   van_mij: z.boolean(),
-}).transform(({ schrijver_bestaat, ...rest }) => ({
+}).transform(({ schrijver_bestaat, schrijver_vertrokken, ...rest }) => ({
   ...rest,
-  schrijver: rest.schrijver === null && schrijver_bestaat ? toonNaam(null) : rest.schrijver,
+  schrijver: schrijverNaam(rest.schrijver, schrijver_bestaat, schrijver_vertrokken),
 }));
+
+/**
+ * De naam boven een afspraak. Vier toestanden: een naam; vertrokken ("Een oud-lid", te melden); lid zonder naam
+ * ("Nog geen naam", te melden); geen account (`null`: het scherm toont "Een oud-lid" zonder meldknop, 0398).
+ */
+function schrijverNaam(naam: string | null, bestaat: boolean, vertrokken: boolean): string | null {
+  if (naam !== null) return naam;
+  if (vertrokken) return t('algemeen.oud_lid');
+  return bestaat ? toonNaam(null) : null;
+}
 const standSchema = z.object({
   actief: actiefSchema.nullable(),
   laatste: z
