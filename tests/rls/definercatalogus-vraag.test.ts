@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als de scripttoetsen.
 import { ontleed, tekstbeeld, vergelijk, VRAAG } from '../../scripts/definercatalogus-controle.mjs';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { proefId } from './proefid';
 
 /**
  * De naad tussen `VRAAG` en `ontleed()` van `definercatalogus:controle` (QS8-1096).
@@ -276,9 +277,9 @@ describe.skipIf(!beschikbaar)('de vraag van definercatalogus:controle op de echt
       const sqlstate = (rol: string) => {
         const uit = psqlMetInvoer(
           'begin;\n' +
-            `select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000ab01","role":"authenticated"}', true);\n` +
+            `select set_config('request.jwt.claims', '{"sub":"${proefId(1)}","role":"authenticated"}', true);\n` +
             `set local role ${rol};\n` +
-            "do $$ begin insert into public.goal_interviews (goal_id, answers) values ('00000000-0000-0000-0000-00000000ab02', '{}');\n" +
+            `do $$ begin insert into public.goal_interviews (goal_id, answers) values ('${proefId(2)}', '{}');\n` +
             "exception when others then perform set_config('ijk.sqlstate', sqlstate || ' ' || sqlerrm, true); end $$;\n" +
             "select 'sqlstate=' || current_setting('ijk.sqlstate', true);\nrollback;\n",
         );
