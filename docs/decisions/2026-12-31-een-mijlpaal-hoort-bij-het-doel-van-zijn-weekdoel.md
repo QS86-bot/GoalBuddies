@@ -70,14 +70,14 @@ wist, raakt alleen weekdoelen van zijn eigen doel.
 
 - Ze past geen rij aan. Stap 1 weigert de hele migratie zodra er een botsende rij is: dat zou grens 2 zijn.
 - Ze raakt `team_progress_events.milestone_id` niet. Die kolom schrijft geen client.
-- Ze werkt `FK_ACTIES` in `scripts/definercatalogus-controle.mjs` niet bij: dat register staat in PR #1156 (QS8-1101)
-  en is nog niet op `main`. Zodra beide geland zijn, veranderen in de groep `milestones` twee sleutels in:
+- `FK_ACTIES` in `scripts/definercatalogus-controle.mjs` (PR #1156, QS8-1101) is in deze tak bijgewerkt nadat #1156 op
+  `main` landde: in de groep `milestones` staan nu
   `weekly_goals(goal_id, milestone_id) → milestones(goal_id, id) on delete set null on update no action (milestone_id)`
-  en dezelfde voor `weekly_plan_steps`, en de teksten bij F1 en F2 van die groep. Wie als tweede merget, doet die
-  bijwerking (zelfde afspraak als bij een migratienummer, QS8-318).
+  en dezelfde voor `weekly_plan_steps`, en de teksten bij F1 en F2 zeggen dat het lek dicht is. De controle telt nog
+  steeds 151 foreign keys met een schrijvende actie.
 
 ## Na de uitrol
 
 - `npm run types:db`: de `columns` van de twee relaties worden `["goal_id", "milestone_id"]`. Tot dan loopt het
   bestand achter; met de hand bijwerken mag niet (QS8-569).
-- De F2-rij van QS8-1101 in `docs/ENGINEER-REVIEW.md` op opgelost zetten, met een verwijzing naar QS8-1103.
+- De F2-rij van QS8-1101 in `docs/ENGINEER-REVIEW.md` staat al op opgelost; de uitrol zelf staat er als voorwaarde in.
