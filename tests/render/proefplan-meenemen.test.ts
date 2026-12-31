@@ -61,7 +61,7 @@ vi.mock('@/lib/supabase', () => ({
     from: (tabel: string) => ({ insert: (rij: unknown) => keten(tabel, rij), select: () => leeg }),
   }),
 }));
-vi.mock('@/lib/env', () => ({ clientEnv: () => ({}) }));
+vi.mock('@/lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://app.test' }) }));
 vi.mock('@/lib/observability', () => ({ reportError: (...a: unknown[]) => db.meld(...a) }));
 vi.mock('@/modules/auth', async () => {
   const { signUpWithEmail } = await vi.importActual<typeof import('@/modules/auth/api')>('../../src/modules/auth/api');
@@ -246,7 +246,8 @@ describe('aanmelden', () => {
     const { s, verstuur } = await meldAan();
     expect(s.tekst()).not.toContain(t('proefplan.aanmelden_kop'));
     await verstuur();
-    expect(db.signUp.mock.calls[0]![0]).not.toHaveProperty('options');
+    // Alleen de terugkeer van de bevestigingslink (QS8-1099), geen `data`.
+    expect(db.signUp.mock.calls[0]![0].options).toEqual({ emailRedirectTo: 'https://app.test/?link=aanmelding' });
   });
 });
 
