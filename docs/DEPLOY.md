@@ -1614,6 +1614,18 @@ ingesteld en niets gedeployd):**
    | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | optioneel, alle drie of geen: de source-map-upload naar Sentry |
    | `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | alleen om af te wijken van de standaard in `src/lib/env.ts` |
 
+   ⚠️ **`EXPO_PUBLIC_OAUTH_GOOGLE` staat níet in deze lijst, en dat is met opzet
+   (QS8-1098).** De Google-knop op het aanmeldscherm verschijnt alleen met
+   `EXPO_PUBLIC_OAUTH_GOOGLE=aan`. Voor productie staat die vlag op één plek:
+   `VASTE_BOUWWAARDEN` in `scripts/deploy-web.mjs`. `npm run deploy` geeft hem
+   aan `expo export` mee, en de workflow draait `npm run deploy`, dus beide
+   deploypaden krijgen dezelfde waarde. Een andere waarde in `.env` of in de
+   omgeving wordt genegeerd, en de deploy meldt dat. Zet de vlag dus niet als
+   secret of in de workflow; `tests/scripts/deploy-google-vlag.test.ts` wordt
+   dan rood. Wil je de knop uit, haal de regel dan uit `VASTE_BOUWWAARDEN` en
+   deploy opnieuw. Een lokale bouw (`npm run dev`) leest de vlag nog gewoon uit
+   `.env`.
+
    ⚠️ **Maak een optioneel secret niet aan met een lege waarde.** De workflow zet
    een leeg secret niet (voor de app is leeg iets anders dan niet gezet: een lege
    DSN zet Sentry uit), maar laat hem liever helemaal weg.

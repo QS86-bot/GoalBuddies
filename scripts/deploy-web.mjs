@@ -795,6 +795,58 @@ export function eisDatDeBundelDeOmgevingDraagt(map = DIST, omgeving = process.en
 }
 
 /**
+ * Vaste bouwwaarden: geen geheim en geen instelling per machine — QS8-1098.
+ *
+ * ⚠️⚠️ **Dit is de énige plek waar de Google-vlag staat.** Productie wordt
+ *    gedeployd langs twee wegen: `deploy-web.yml` en `npm run deploy` vanuit een
+ *    eigen map. Beide komen hier langs, want de workflow bouwt niet zelf maar
+ *    draait `npm run deploy` (`tests/scripts/deploy-bouw.test.ts`). 📏 De vlag
+ *    stond eerst alleen in de workflow, en in de `.env` van de cloudmap waaruit
+ *    productie gedeployd wordt stond hij niet (0 regels, gemeten door U op
+ *    30-12-2026). Een export langs dat pad had dus geen Google-knop.
+ *
+ * ⚠️ **De vaste waarde wint van de omgeving.** Een `EXPO_PUBLIC_OAUTH_GOOGLE=uit`
+ *    in een `.env` zet de knop niet stil uit op één machine: dan zouden er twee
+ *    plekken zijn, en de deploy hangt af van wie hem draait. Wil je de knop uit,
+ *    haal de regel dan hier weg. `bouwOmgeving()` meldt het als hij een andere
+ *    waarde overschrijft.
+ *
+ * ⚠️ **`aan` is wat `oauthProviders()` als aan leest** (`OAUTH_GOOGLE_VLAG` in
+ *    `src/modules/auth/oauth-aanbod.ts`). Een `.mjs` kan dat TypeScript-bestand
+ *    niet importeren; de test legt de twee naast elkaar.
+ *
+ * ⚠️ De vlag zegt dat de Google-provider in Supabase aanstaat. Deze regel hoort
+ *    pas op `main` te landen nadat Quinten Google heeft aangezet, en de lijst
+ *    van terugkeeradressen is bijgezet (QS8-1097).
+ */
+export const VASTE_BOUWWAARDEN = Object.freeze({
+  EXPO_PUBLIC_OAUTH_GOOGLE: 'aan',
+});
+
+/**
+ * De omgeving voor `expo export`: de omgeving van deze run plus de vaste
+ * bouwwaarden, die winnen. Geeft ook terug welke waarden overschreven zijn.
+ *
+ * @param {Record<string, string | undefined>} omgeving
+ * @returns {{ env: Record<string, string | undefined>, overschreven: string[] }}
+ */
+export function bouwOmgeving(omgeving) {
+  const overschreven = Object.entries(VASTE_BOUWWAARDEN)
+    .filter(([naam, waarde]) => (omgeving[naam] ?? '') !== '' && omgeving[naam] !== waarde)
+    .map(([naam]) => naam);
+  return { env: { ...omgeving, ...VASTE_BOUWWAARDEN }, overschreven };
+}
+
+/** `bouwOmgeving(process.env)`, en zegt welke waarde uit de omgeving genegeerd is. */
+function meldBouwOmgeving() {
+  const { env, overschreven } = bouwOmgeving(process.env);
+  for (const naam of overschreven) {
+    console.log(`    ${naam} uit de omgeving genegeerd; de deploy zet ${VASTE_BOUWWAARDEN[naam]} (QS8-1098).`);
+  }
+  return env;
+}
+
+/**
  * De aanroep van `expo export` voor de deploy — QS8-837.
  *
  * ⚠️⚠️ **`--clear` is geen versnelling die je kunt weglaten.** Metro haalt zonder die
@@ -1114,7 +1166,7 @@ async function main() {
     //    zonder uitzondering uit de bundel gehaald. Altijd hetzelfde bouwen
     //    scheelt een deploy die zich anders gedraagt naargelang je `.env`.
     stap('Bouwen (met source maps)');
-    const bouw = spawnSync('npx', BOUW_ARGUMENTEN, { stdio: 'inherit', shell: true });
+    const bouw = spawnSync('npx', BOUW_ARGUMENTEN, { stdio: 'inherit', shell: true, env: meldBouwOmgeving() });
     if (bouw.status !== 0) fail('De build faalde. Er is niets geüpload.');
   }
 
