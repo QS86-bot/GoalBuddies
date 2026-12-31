@@ -24,6 +24,12 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    W. de melding uit `app/welkom.tsx` weg → "/welkom, waar de routewacht je heen stuurt" rood (1).
  *    V. in `app/onboarding/uitleg.tsx` de sessietoets weg (`email ?? ''` in plaats van `null`) → "zonder sessie" rood (1).
  *    U. `vergeetLinksignaal()` niet aanroepen → "één keer per paginalading" rood (1).
+ *
+ * QS8-1099 (PKCE), 31-12-2026:
+ *    E1. `linkElders` uit de melding in `app/aanmelden.tsx` → "een link uit een andere browser" en "zonder sessie" rood (2).
+ *    E2. `linkElders` uit de melding in `app/welkom.tsx` → "/welkom en een link uit een andere browser" rood (1).
+ *    (Dat een sessie `elders` vergeet, toetst `src/modules/auth/pkce-naad.test.ts`: hier houdt de mock van
+ *    `SessionProvider` een oudere `linksignaal` vast na `vi.resetModules()`, en dan meet de toets het verkeerde exemplaar.)
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({ auth: {}, rpc: vi.fn() }) }));
@@ -44,7 +50,8 @@ vi.mock('@/modules/auth/SessionProvider', async (orig) => ({
 }));
 
 const GEBRUIKT = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
-const GELUKT = '#access_token=a.b.c&expires_in=3600&refresh_token=r&token_type=bearer&type=signup';
+// ⚠️ Sinds QS8-1099 (PKCE): een geslaagde link is een code in de query, met het label van `aanmeldRedirect()`.
+const GELUKT = '?link=aanmelding&code=abc';
 
 /** Laadt de pagina opnieuw op dit adres, en wist daarna de hash zoals auth-js en de router dat doen. */
 async function laad<T>(adres: string, scherm: string): Promise<T> {
@@ -98,6 +105,8 @@ describe('de bevestigingslink', () => {
     const tekst = (await renderScherm(Aanmelden)).tekst();
     expect(tekst).not.toContain(t('auth.link.bevestigd', { email: '' }).slice(0, 8));
     expect(tekst).not.toContain(t('auth.link.mislukt'));
+    // Onder PKCE (QS8-1099) is een code zonder sessie een link uit een andere browser, en dat zegt het scherm.
+    expect(tekst).toContain(t('auth.link.elders'));
   });
 
   it('zonder link: geen melding', async () => {
@@ -118,5 +127,22 @@ describe('de bevestigingslink', () => {
     expect((await renderScherm(Aanmelden)).tekst()).toContain(t('auth.link.mislukt'));
     ruimAllesOp();
     expect((await renderScherm(Aanmelden)).tekst()).not.toContain(t('auth.link.mislukt'));
+  });
+
+  it('een link uit een andere browser: /aanmelden zegt dat hij alleen werkt waar je hem aanvroeg', async () => {
+    const Aanmelden = await laad<() => null>(`/${GELUKT}`, '../../app/aanmelden');
+    const tekst = (await renderScherm(Aanmelden)).tekst();
+    expect(tekst).toContain(t('auth.link.elders'));
+    expect(tekst).not.toContain(t('auth.link.mislukt'));
+  });
+
+  it('/welkom en een link uit een andere browser', async () => {
+    const Welkom = await laad<() => null>('/?code=abc', '../../app/welkom');
+    expect((await renderScherm(Welkom)).tekst()).toContain(t('auth.link.elders'));
+  });
+
+  it('een code op het herstelpad laat /aanmelden met rust', async () => {
+    const Aanmelden = await laad<() => null>('/wachtwoord-nieuw?code=abc', '../../app/aanmelden');
+    expect((await renderScherm(Aanmelden)).tekst()).not.toContain(t('auth.link.elders'));
   });
 });

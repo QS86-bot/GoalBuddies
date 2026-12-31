@@ -56,6 +56,7 @@ export default function Aanmelden() {
   //    staat hier met opzet niet: na een geslaagde link is er een sessie en kom je hier niet; zonder sessie zou het
   //    alleen nog op gezag van een (vervalste) link gelden (security-review QS8-1070).
   const linkMislukt = useLinksignaal('mislukt');
+  const linkElders = useLinksignaal('elders');
   // Leeg zolang de Google-provider uitstaat (QS8-25): zie `oauth-aanbod.ts`.
   const providers = oauthProviders(clientEnv().oauthGoogle);
 
@@ -95,9 +96,9 @@ export default function Aanmelden() {
       eyebrow={t('aanmelden.eyebrow')}
       terug={{ naar: '/welkom' }}
     >
-      {linkMislukt ? (
+      {linkMislukt || linkElders ? (
         <Card nested>
-          <Body>{t('auth.link.mislukt')}</Body>
+          <Body>{t(linkMislukt ? 'auth.link.mislukt' : 'auth.link.elders')}</Body>
         </Card>
       ) : null}
 

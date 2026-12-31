@@ -1883,6 +1883,14 @@ code-verifier. Een native terugkeer vraagt een geverifieerde https-link (App Lin
 of Universal Link op ons domein) of native Google Sign-In met `signInWithIdToken`.
 Op productie geldt dit pas nadat `npm run auth:urls:zet` gedraaid heeft.
 
+⚠️ **Sinds QS8-1099 gebruikt de client PKCE** (`flowType: 'pkce'` in `src/lib/supabase.ts`).
+Een link uit een mail komt terug met `?code=…` en werkt alleen in de browser waarin hij
+aangevraagd is. Aan de lijst hierboven verandert niets: de aanmeldmail keert terug naar
+`/?link=aanmelding`, en dat valt onder de host van de Site URL. Het werkt met de
+standaardsjablonen, die `{{ .ConfirmationURL }}` gebruiken (⚠️ niet gemeten: de sjablonen
+van productie staan niet in de repo). Wie ze naar `token_hash` omzet, opent de login-CSRF
+weer; zie `docs/decisions/2026-12-31-een-link-werkt-in-de-browser-die-hem-aanvroeg.md`.
+
 ⚠️ **`localhost` blijft een restrisico** (besluit Quinten, 30-12-2026). Op een
 telefoon kan elke app op `localhost:8081` luisteren. En Supabase Auth laat
 `http://127.0.0.1:<elke poort>/` altijd door, los van deze lijst.

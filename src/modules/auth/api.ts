@@ -2,12 +2,14 @@ import { Platform } from 'react-native';
 
 import { t } from '../../shared/i18n';
 
+import { clientEnv } from '../../lib/env';
 import { reportError } from '../../lib/observability';
 import { supabase, wisSessieLokaalNaVerwijdering } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
 
 import { markeerAccountVerwijderd, neemAfscheid } from './afscheid';
 import { onthoudBevestigmail } from './aanmeldbevestiging';
+import { aanmeldRedirect } from './linksignaal';
 import {
   aanmeldenSchema,
   inloggenSchema,
@@ -89,10 +91,15 @@ export async function signUpWithEmail(
     };
   }
 
+  // ⚠️ `emailRedirectTo` draagt het label waaraan de onboarding na de code een bevestiging herkent: onder PKCE komt
+  //    er geen `type=signup` meer terug (QS8-1099, `linksignaal.ts`).
   const { data, error } = await supabase().auth.signUp({
     email: gevalideerd.data.email,
     password: gevalideerd.data.wachtwoord,
-    ...(proefplanSleutel === null ? {} : { options: { data: { proefplan: proefplanSleutel } } }),
+    options: {
+      emailRedirectTo: aanmeldRedirect(clientEnv().appUrl),
+      ...(proefplanSleutel === null ? {} : { data: { proefplan: proefplanSleutel } }),
+    },
   });
 
   if (error) {

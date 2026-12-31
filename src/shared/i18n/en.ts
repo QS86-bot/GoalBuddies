@@ -75,6 +75,8 @@ export const en: Record<Sleutel, string> = {
   'auth.fout.uitloggen': 'Logging out didn\'t work. Please try again.',
   'auth.link.bevestigd': 'Your address {email} is confirmed.',
   'auth.link.mislukt': "This link doesn't work anymore. It was already used or has expired. If your address is already confirmed, just sign in.",
+  'auth.link.elders':
+    'This link only works in the browser where you requested it. If it was your confirmation email, your address is confirmed: sign in here.',
   // Wachtwoord vergeten — QS8-1059.
   'auth.herstel.vergeten_link': 'Forgot password?',
   'auth.herstel.titel': 'Forgot password',
@@ -96,6 +98,9 @@ export const en: Record<Sleutel, string> = {
   'auth.herstel.verlopen_tekst': 'The link has expired or was already used. Request a new one.',
   'auth.herstel.geen_link_kop': 'Open the link from your email',
   'auth.herstel.geen_link_tekst': 'You set a new password here through the link in the recovery email.',
+  'auth.herstel.elders_kop': 'Open the link in the same browser',
+  'auth.herstel.elders_tekst':
+    'A recovery link only works in the browser where you requested it. Request a new one here and open it on this device.',
   'auth.herstel.nieuwe_link': 'Request a new link',
   'auth.herstel.zelfde': 'Choose a password different from your previous one.',
 

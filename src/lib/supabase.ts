@@ -17,6 +17,18 @@ export type Db = SupabaseClient<Database>;
  * dat de client zelf regelt. `detectSessionInUrl` staat alleen op web aan, omdat
  * OAuth-callbacks daar via de URL binnenkomen.
  *
+ * ⚠️⚠️ **PKCE en niet implicit — QS8-1099 (H2 van QS8-25, login-CSRF van QS8-1059).**
+ *    Onder implicit stonden de tokens in het terugkeeradres (`#access_token=…`), en nam
+ *    de client elke zulke link over: ook een onderschepte, en ook een met de tokens van
+ *    een ánder account. Onder PKCE komt er een `?code=` terug die alleen inwisselbaar is
+ *    met de code-verifier uit de opslag van de browser die de flow startte. 📏 Gemeten in
+ *    auth-js 2.112.3 (`_getSessionFromURL`): met `pkce` wordt een `#access_token` niet
+ *    meer overgenomen ("Not a valid PKCE flow url"). De prijs: een link uit een mail werkt
+ *    alleen in de browser waarin je hem aanvroeg; zie `linksignaal.ts`.
+ *
+ *    ⚠️ PKCE maakt een eigen schema (`goalbuddies://`) op de terugkeerlijst niet veilig:
+ *    wie de flow start, kiest ook de verifier (security-review QS8-1097, M1).
+ *
  * ⚠️ Deze client gebruikt uitsluitend de anon-key en draait dus volledig onder
  *    RLS. Elke autorisatie zit in de database, nooit hier.
  */
@@ -91,6 +103,7 @@ export function supabase(): Db {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: isWeb,
+      flowType: 'pkce',
     },
     global: { fetch: fetchMetTimeout },
   });
