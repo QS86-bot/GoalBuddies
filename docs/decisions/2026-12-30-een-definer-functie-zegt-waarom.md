@@ -396,10 +396,10 @@ alleen als eigenaar van een tabel:
 - **F1, een foreign key als orakel.** Een insert verraadt of een id bestaat in een tabel
   die je niet mag lezen.
 
-F1 en F2 zijn niet gebouwd. 📏 Op productie staan er al **151** foreign keys met een
+F1 en F2 zijn niet gebouwd in QS8-1096. 📏 Op productie staan er al **151** foreign keys met een
 actie, en een register van die omvang is een eigen besluit. Ze zijn bovendien geen
-definer-route maar een eigenschap van elke foreign key. Ze staan als ER-rij en als
-voorstel voor een vervolgissue.
+definer-route maar een eigenschap van elke foreign key. ✅ Besluit Quinten 31-12-2026:
+vervolgissue nu. Gebouwd in QS8-1101, zie §9.
 
 **Wat open blijft en als ER-rij staat:** een trigger die een bestaande
 definer-triggerfunctie aan een nieuwe tabel hangt (M1; 📏 Postgres toetst bij het
@@ -414,3 +414,120 @@ verdwijnt, ziet hij niet. 📏 Een procedure met `out`-parameters geeft dezelfde
 `proargtypes` alleen de invoerargumenten (nagemeten in de review). Een type met
 hoofdletters (`public."Mixed"`) geeft een vals rood: de tekst spelt het met kleine
 letters. Dat faalt dicht.
+
+## 9. De foreign keys met een actie (QS8-1101)
+
+Besluit Quinten 31-12-2026, via MC bij Orchestrator B: het vervolg op F1 en F2 nu
+bouwen. `definercatalogus:controle` kent daarvoor twee soorten erbij, en een register
+`FK_ACTIES` in `scripts/definercatalogus-controle.mjs`. Geen migratie.
+
+**F1: een actie schrijft buiten RLS.** Een `on delete cascade`, `set null` of
+`set default` (en dezelfde drie bij `on update`) voert de schrijfactie uit als eigenaar
+van de tabel. `restrict` en `no action` schrijven niets en tellen dus niet.
+
+**F2: een foreign key verraadt of een id bestaat.** De controle van een foreign key
+draait als eigenaar; een insert die erop valt, zegt dat het id er niet is.
+
+| Grendel | Rood als |
+| -- | -- |
+| nieuw | een foreign key met een schrijvende actie niet in `FK_ACTIES` staat |
+| weg | een sleutel uit `FK_ACTIES` niet meer in de catalogus staat (de foreign key is weg, of heeft een andere actie, andere kolommen of een ander doel) |
+| verkeerde groep | een sleutel onder een andere ouder staat dan zijn doel |
+| dubbel | een sleutel twee keer in de catalogus of twee keer in het register staat |
+| reden | een groep geen reden voor F1 of F2 heeft, of geen sleutels |
+| ouder verwijderbaar | `clientVerwijdert` niet klopt met de catalogus: `DELETE`-recht voor `authenticated` of `anon`, én RLS uit of een permissieve policy voor een clientrol die niet letterlijk `false` is |
+| ouder wijzigbaar | `clientWijzigt` niet klopt: een `UPDATE`-recht op een doelkolom van een `on update`-actie, met zo'n policy |
+
+**De sleutel is de vorm, niet de naam.** `tabel(kolommen) → doel(kolommen) on delete …
+on update … (set null-kolommen)`, met `quote_ident()` op elke kolom en zonder het schema
+`public`. Een hernoemde constraint is groen; een andere actie is rood op "nieuw" én
+"weg".
+
+**De groep is de ouder.** Wie de cascade aftrapt, is wie de ouder kan verwijderen. Dat
+is ook wat de reden draagt, en daarom staat het als vlag in het register en vergelijkt
+de controle het met de catalogus. Krijgt een client het recht, dan klopt de reden niet
+meer en is het rood.
+
+📏 **Nulmeting, 31-12-2026.** 157 foreign keys, waarvan 151 met een schrijvende actie
+(110 `on delete cascade`, 40 `on delete set null`, één `on delete cascade on update
+cascade`) over 16 ouders, en vier `on delete restrict` naar `organizations`. Lokaal
+(map tot en met 0455) en op productie (tot en met 0452, alleen gelezen) dezelfde 151,
+met dezelfde md5 over de gesorteerde sleutels. Op productie is daarbij alleen `public`
+geteld (`connamespace`): daar staan ook de cascades van Supabase zelf in `auth` en
+`storage`, die de lokale steiger niet heeft. Een client kan de ouder verwijderen bij
+zes groepen: `chat_messages`, `goal_group_links`, `milestones`, `todo_fotos`,
+`todo_items` en `week_reviews`. In alle zes is wat meegaat van de verwijderaar zelf, of
+is het een besluit (de reacties onder een weekafsluiting, QS8-987). Geen client kan een
+doelkolom van de enige `on update cascade` wijzigen.
+
+📏 **F2 leunt op de volgorde in Postgres.** De `with check` van RLS gaat af vóór de
+foreign key, want die is een `after`-trigger aan het einde van het statement.
+Nagespeeld op `goal_interviews` met een onbekend doel-id: als eigenaar valt de insert
+op de foreign key (23503), als `authenticated` op RLS (42501, "new row violates
+row-level security policy"). Dat staat als toets in
+`tests/rls/definercatalogus-vraag.test.ts`. Een kolom die de `with check` aan
+`auth.uid()`, een eigen doel of een eigen groep bindt, kan dus geen id van een ander
+peilen. Per groep staat in `FK_ACTIES` waarom.
+
+⚠️ **Eén bevinding, en die staat als ER-rij.** `weekly_goals_update` en
+`weekly_plan_steps_insert` toetsen alleen dat het doel van `auth.uid()` is, niet dat
+`milestone_id` bij datzelfde doel hoort. Een client kan dus elk mijlpaal-id invullen:
+de foreign key verraadt of het bestaat, en het weekdoel wijst dan naar de mijlpaal van
+een ander. 📏 Nagespeeld door de security-review: een onbekend id gaf 23503 op
+`weekly_plan_steps_milestone_id_fkey`, en het id van de mijlpaal van een ander, die de
+client niet kan lezen, werd aangenomen. Geen functie leest
+via deze kolom de mijlpaal van een ander (📏 `schuif_weekdoel_door()` en
+`weekplanstap_naar_weekdoel()` kopiëren hem alleen), en het id is een
+`gen_random_uuid()`. Repareren vraagt een migratie, en dat valt buiten dit issue.
+
+📏 **IJking, elk geval met een tijdelijke migratie 0453 op Postgres 16.** Elk rood op
+precies de eigen grendel:
+
+1. een nieuwe kolom met `references goals(id) on delete cascade`: nieuw;
+2. `reports_message_id_fkey` van `set null` naar `cascade`: nieuw en weg;
+3. `reports_message_id_fkey` weg: weg;
+4. een tweede, gelijke foreign key: dubbel;
+5. een `delete`-policy en -recht op `goals`: ouder verwijderbaar;
+6. een `update`-recht op `completions.user_id` met een policy: ouder wijzigbaar.
+
+Een nieuwe kolom met `on delete restrict` bleef groen. In de code is elke tak van
+`fkMeldingen()` apart weggehaald, en telkens viel de toets van die tak om; daarbij
+bleken twee toetsen te zwak (de melding "nieuw" viel zonder zijn tak in "verkeerde
+groep", en niets toetste dat `vergelijk()` de meldingen meenam), en die zijn
+aangescherpt. In de vraag zijn `('c', 'n', 'd')`, de `false`-uitzondering, de rolgrens
+van een policy, `confdelsetcols` en `quote_ident()` elk apart gebroken, en telkens werd
+de databasetoets rood.
+
+### De security-review (31-12-2026)
+
+Geen kritieke bevinding. Twee routes waarlangs een migratie toch een schrijfactie als
+eigenaar kon toevoegen terwijl de controle groen bleef, beide nagespeeld op Postgres 16:
+
+- **M2, een policy via een tussenrol.** `create role x; grant x to authenticated with
+  inherit true;` en een `delete`-policy `to x` op `goals`: een client wiste zijn doel,
+  met de afspraak eronder, en `clientVerwijdert` bleef `false`. ✅ Gerepareerd: de
+  rolgrens toetst nu lidmaatschap (`pg_has_role(…, 'MEMBER')`, dicht falend ook zonder
+  `inherit`), met een databasetoets die rood werd met de oude vorm.
+- **M1, een trigger of CHECK op een kindtabel.** De cascade-DML draait als eigenaar van
+  het kind, en alles wat daarin afgaat ook: een `before`-trigger en een functie in een
+  CHECK, ook als die `security invoker` is, terwijl `auth.uid()` de client blijft. Een
+  invoker-trigger die bij een lege `milestone_id` punten boekt, gaf een client die zijn
+  eigen mijlpaal wiste +100. 📏 Vandaag zijn alle triggers op de kinderen van de zes
+  ouders die een client kan wissen onschuldig (door de review nagelopen). Niet gebouwd:
+  dat is een tweede register van triggers en CHECK's, en het staat als ER-rij.
+
+En vier lichtere: twee F1-redenen noemden `verwijder_doel()`, `neem_aandeel()` en
+`verwijder_weekdoel()` niet (rechtgezet), de mijlpaalbevinding is nu nagespeeld, en L3
+en L4 hieronder.
+
+**Wat hij níét ziet.** Een definer-functie die een ouder verwijdert, trapt dezelfde
+cascade af; die gaat langs de security-reviewer, zoals elke definer. Een trigger of
+CHECK op een kindtabel die tijdens de cascade als eigenaar draait (M1, ER-rij). Een
+foreign key **zonder** actie is net zo goed een id-orakel (F2), en die toetst hij niet
+(L3, ER-rij). Hij volgt geen keten: wordt het kind van een ouder die een client kan
+wissen zelf een ouder met een cascade, dan blijft `clientVerwijdert: false` van die
+tweede groep stil onwaar (L4, ER-rij; 📏 vandaag niet zo). En `set default` leest de
+`default` van de kolom, die buiten de sleutel om kan veranderen; 📏 vandaag bestaat er
+geen `set default`. Een `unique`- of
+`exclusion`-constraint verraadt net zo goed of een waarde bestaat; dat is een ander
+orakel en staat hier niet. En de reden zelf toetst hij niet: dat is een oordeel.
