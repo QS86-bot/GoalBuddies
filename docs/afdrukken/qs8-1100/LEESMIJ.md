@@ -29,3 +29,9 @@ dagen met plafond, Spaans zonder dagen), en de uiterlijkkeuze. Elk ander verzoek
 geen buddy, geen groep en een lege weekstrook. Het citaat "Twee uur aan hoofdstuk 3 gewerkt" is de voorbeeldtekst van de
 Dagzet. iOS en Android zijn niet gemeten. De duwtje-zin wisselt per dag; op deze datum en zonder vloer is het de zin met
 "Nog N dagen", net als in de live meting.
+
+## Besluit en afdrukken na de bouw
+
+**Quinten koos op 31-12-2026 optie 1** (reactie op QS8-1100). `na-bouw-optie-1-*` zijn de afdrukken van de gebouwde
+versie, zonder schakelaar: een verse export van deze branch, verder dezelfde opstelling en dezelfde verzonnen gegevens als
+hierboven. Kop "Week van 24-12-2026", de coulancekaart, geen zin onder "Nu doen", en de kaarten van de week van 24-12.
