@@ -279,14 +279,14 @@ export const FK_ACTIES = Object.freeze({
   "milestones": {
     clientVerwijdert: true,
     clientWijzigt: false,
-    f1: "De eigenaar van een doel verwijdert zijn eigen mijlpaal (`milestones_write`); de aankondiging en de tips gaan mee, en een weekdoel, weekplanstap of teamgebeurtenis houdt zijn rij met een lege `milestone_id`. ⚠️ Door de bevinding bij F2 kan dat een rij van een ander zijn (security-review QS8-1101, L2): dan schrijft de wisser als eigenaar een lege `milestone_id` in het weekdoel van iemand die naar zijn mijlpaal wees. Een getelde mijlpaal blijft staan (`getelde_mijlpaal_blijft`), dus de teambalk daalt niet.",
-    f2: "⚠️ Bevinding (zie de ER-rij van QS8-1101): `weekly_goals_update` en `weekly_plan_steps_insert` toetsen alleen dat het doel van `auth.uid()` is, niet dat de mijlpaal bij datzelfde doel hoort. Een client kan dus elk mijlpaal-id invullen; de foreign key verraadt of het bestaat, en het weekdoel wijst dan naar de mijlpaal van een ander. Het id is een `gen_random_uuid()` en geen functie leest via deze kolom de mijlpaal van een ander.",
+    f1: "De eigenaar van een doel verwijdert zijn eigen mijlpaal (`milestones_write`); de aankondiging en de tips gaan mee, en een weekdoel, weekplanstap of teamgebeurtenis houdt zijn rij met een lege `milestone_id`. Sinds 0453 (QS8-1103) wijst een weekdoel of weekplanstap alleen naar een mijlpaal van zijn eigen doel, dus de wisser raakt alleen zijn eigen rijen; `set null (milestone_id)` laat `goal_id` staan. (Daarvóór kon het de rij van een ander zijn, security-review QS8-1101, L2.) Een getelde mijlpaal blijft staan (`getelde_mijlpaal_blijft`), dus de teambalk daalt niet.",
+    f2: "Sinds 0453 (QS8-1103) dicht: `weekly_goals` en `weekly_plan_steps` wijzen met `(goal_id, milestone_id)` naar `milestones (goal_id, id)`. Een mijlpaal van een ander doel en een verzonnen id falen op dezelfde sleutel met dezelfde code en tekst (📏 `tests/rls/mijlpaal-zelfde-doel.test.ts`), en de policy bindt `goal_id` aan `auth.uid()`. Voor `milestone_announcements`, `milestone_tips` en `team_progress_events` schrijft geen client `milestone_id`.",
     sleutels: [
       "milestone_announcements(milestone_id) → milestones(id) on delete cascade on update no action",
       "milestone_tips(milestone_id) → milestones(id) on delete cascade on update no action",
       "team_progress_events(milestone_id) → milestones(id) on delete set null on update no action",
-      "weekly_goals(milestone_id) → milestones(id) on delete set null on update no action",
-      "weekly_plan_steps(milestone_id) → milestones(id) on delete set null on update no action",
+      "weekly_goals(goal_id, milestone_id) → milestones(goal_id, id) on delete set null on update no action (milestone_id)",
+      "weekly_plan_steps(goal_id, milestone_id) → milestones(goal_id, id) on delete set null on update no action (milestone_id)",
     ],
   },
   "profiles": {
