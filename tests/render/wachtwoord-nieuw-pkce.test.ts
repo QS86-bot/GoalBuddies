@@ -14,9 +14,8 @@ import { renderScherm, ruimAllesOp } from './scherm';
  *    die gebeurtenis alleen in de aanvragende browser geeft; deze test toetst wat het scherm ermee doet.
  *
  * IJKING — met de hand gedraaid op 31-12-2026:
- *   A  in `app/wachtwoord-nieuw.tsx` `herstelsignaal()` weer één keer in `useState` → "de melding komt na het scherm" rood (1)
- *   B  `LEGE_STAND.elders` naar de teksten van `verlopen`                    → "de melding komt na het scherm" en
- *                                                                             "een andere browser" rood (2)
+ *   A  in `app/wachtwoord-nieuw.tsx` `useHerstelsignaal()` vervangen door een losse `herstelsignaal()` → "de melding komt na de sessie" rood (1)
+ *   B  `LEGE_STAND.elders` naar de teksten van `verlopen`                    → "een andere browser" rood (1)
  */
 vi.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({ auth: {}, rpc: vi.fn() }) }));
@@ -42,7 +41,7 @@ async function laad(adres: string) {
   window.history.replaceState(null, '', adres);
   const herstel = await import('@/modules/auth/wachtwoordherstel');
   window.history.replaceState(null, '', '/wachtwoord-nieuw');
-  const scherm = ((await import('../../app/wachtwoord-nieuw')) as { default: () => null }).default;
+  const scherm = (await import('../../app/wachtwoord-nieuw')).default;
   return { herstel, scherm };
 }
 
@@ -62,14 +61,14 @@ describe('/wachtwoord-nieuw onder PKCE', () => {
     expect(tekst).not.toContain(t('auth.herstel.elders_kop'));
   });
 
-  it('de melding komt na het scherm: het formulier gaat alsnog open', async () => {
+  it('de melding komt na de sessie: het scherm gaat alsnog naar het formulier, zonder andere render', async () => {
     const { herstel, scherm } = await laad('/wachtwoord-nieuw?code=abc');
-    const weergave = await renderScherm(scherm);
-    expect(weergave.tekst()).toContain(t('auth.herstel.elders_kop'));
-    // Zoals `SessionProvider`: eerst de melding, dan de sessie, en dan rendert hetzelfde scherm opnieuw.
-    herstel.meldHerstel();
     sessie.email = 'ik@voorbeeld.nl';
-    await weergave.herrender();
+    const weergave = await renderScherm(scherm);
+    expect(weergave.tekst()).toContain(t('auth.herstel.geen_link_kop'));
+    // Alleen de melding verandert: de sessie stond er al, dus `useSession()` geeft geen nieuwe render.
+    herstel.meldHerstel();
+    await weergave.wacht();
     expect(weergave.tekst()).toContain('ik@voorbeeld.nl');
   });
 

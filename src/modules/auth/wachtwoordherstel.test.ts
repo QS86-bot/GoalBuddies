@@ -252,8 +252,8 @@ describe('herstelstand', () => {
     expect(herstelsignaalUit(op('?code=abc', '', '/'), true)).toEqual(niets);
   });
 
-  it('de tokens van de oude implicit flow zijn geen herstel meer (QS8-1099)', () => {
-    expect(herstelsignaalUit(op('', '#access_token=x&refresh_token=y&type=recovery'), true)).toEqual(niets);
+  it('de tokens van de oude implicit flow zijn geen herstel meer, wel een link die hier niets opleverde (QS8-1099)', () => {
+    expect(herstelsignaalUit(op('', '#access_token=x&refresh_token=y&type=recovery'), false)).toEqual(elders);
   });
 });
 

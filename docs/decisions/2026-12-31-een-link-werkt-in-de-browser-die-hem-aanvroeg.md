@@ -64,7 +64,11 @@ Dit raakt wat de gebruiker beloofd krijgt. Het ligt daarom als MC bij Orchestrat
 2. **Een mislukte inwisseling wist de verifier.** Open je eerst de oude link, dan werkt daarna ook de nieuwe niet
    meer. Dat zit in de `catch` van `_exchangeCodeForSession`.
 
-Beide vragen zeldzaam gedrag, zoals een aanmeldmail en daarna een herstelmail vóór je bevestigt. De uitweg is
+⚠️ Het tweede heeft een kwade kant (security-review, L2): een geknutselde link `/?code=onzin` wist de verifier van een
+lopende flow, en dan werkt de echte link niet meer. Dat is hinder en geen overname. `sb_flow_id` zou het dichten, maar
+alleen via de experimentele vlag; die blijft uit tot hij stabiel is.
+
+Het eerste vraagt zeldzaam gedrag, zoals een aanmeldmail en daarna een herstelmail vóór je bevestigt. De uitweg is
 dezelfde als bij `elders`: een nieuwe link aanvragen.
 
 ## Wat dit níét dicht
@@ -73,12 +77,25 @@ dezelfde als bij `elders`: een nieuwe link aanvragen.
 verifier (security-review QS8-1097, M1). Datzelfde geldt voor `localhost` en voor `127.0.0.1`, dat GoTrue altijd
 doorlaat. De rij van 2026-12-30 in ENGINEER-REVIEW blijft daarom staan.
 
+## Wat de security-review nog vond, en wat ermee gebeurd is
+
+- **M1** (een rode typecheck in een testbestand): gerepareerd.
+- **M2** (de aanroep in de echte `SessionProvider` stond niet onder test): `tests/render/sessie-herstel-pkce.test.ts`
+  gebruikt de echte provider, client en opslag.
+- **M3** (het formulier hing af van de volgorde van de meldingen): de herstelmelding is een kleine store met
+  `useHerstelsignaal()` (`useSyncExternalStore`), en geen variabele meer die per render gelezen wordt.
+- **L1** (het herstel bleef na uitloggen staan): `SIGNED_OUT` vergeet het.
+- **L4** (een `#access_token` uit een mail van vóór de overstap deed stil niets): telt nu als een link die hier niets
+  opleverde, en krijgt dezelfde melding.
+- **L2, L3, L5 en L6** staan in ENGINEER-REVIEW, met wanneer ze zwaarder worden.
+
 ## Hoe het getoetst is
 
 - `src/modules/auth/pkce-naad.test.ts` gebruikt de echte `supabase()`, een echte auth-js en een kleine GoTrue die
   een code aan zijn challenge koppelt. Toetsen: herstel en aanmelden in dezelfde en in een andere browser,
-  login-CSRF, Google, `#access_token`, de hand-geopende code en twee lopende flows. De ijking staat in de kop: vijf
+  login-CSRF, Google, `#access_token`, de hand-geopende code en twee lopende flows. De ijking staat in de kop: zes
   mutaties, en bij elke mutatie valt de bedoelde toets om.
+- `tests/render/sessie-herstel-pkce.test.ts` gaat van aanvragen tot formulier met de echte `SessionProvider`.
 - `tests/render/wachtwoord-nieuw-pkce.test.ts` en `tests/render/linksignaal-qs8-1070.test.ts` renderen de schermen.
 
 **Niet gemeten:** een echte inlogproef op productie. Die doet U na de uitrol; de lijst staat in de PR.

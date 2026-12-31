@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 import { isAuthApiError, isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js';
 
 import { clientEnv } from '../../lib/env';
@@ -197,7 +199,9 @@ export function herstelsignaalUit(adres: Adresbalk, herstelGemeld: boolean): Her
   const delen = [adres.hash, adres.zoek].map((deel) => new URLSearchParams(deel.replace(/^[#?]/, '')));
   const fout = delen.some((p) => p.has('error') || p.has('error_code') || p.has('error_description'));
   const opHerstelpad = adres.pad.replace(/\/+$/, '') === HERSTEL_PAD;
-  const code = opHerstelpad && (delen[1]?.get('code') ?? '') !== '';
+  // ⚠️ Een `#access_token` uit een mail van vóór de overstap telt ook: auth-js neemt hem niet meer over, en dan is
+  //    "vraag een nieuwe aan" het eerlijke antwoord (security-review QS8-1099, L4).
+  const code = opHerstelpad && ((delen[1]?.get('code') ?? '') !== '' || delen[0]?.has('access_token') === true);
   return { herstel: code && herstelGemeld && !fout, fout, code: code && !fout };
 }
 
@@ -220,22 +224,48 @@ const ADRES_BIJ_START = herstelsignaalUit(
   true,
 );
 
-/** Of auth-js in deze paginalading `PASSWORD_RECOVERY` meldde; gezet door `SessionProvider`. */
+/**
+ * Of auth-js in deze paginalading `PASSWORD_RECOVERY` meldde; gezet door `SessionProvider`.
+ *
+ * ⚠️ **Een kleine store en geen losse variabele (security-review QS8-1099, M3).** Het scherm moet opnieuw renderen
+ *    als de melding binnenkomt, ook als die ná de sessie komt: dan verandert `session` niet meer, en zou een losse
+ *    variabele die het scherm per render leest pas bij toeval gezien worden.
+ */
 let herstelGemeld = false;
+const luisteraars = new Set<() => void>();
+
+function zetHerstelmelding(waarde: boolean): void {
+  if (herstelGemeld === waarde) return;
+  herstelGemeld = waarde;
+  for (const luisteraar of luisteraars) luisteraar();
+}
 
 /** `SessionProvider` roept dit aan bij de gebeurtenis `PASSWORD_RECOVERY`. */
 export function meldHerstel(): void {
-  herstelGemeld = true;
+  zetHerstelmelding(true);
 }
 
-/** Alleen voor tests. */
+/**
+ * Vergeet de melding: bij uitloggen, zodat wie daarna in hetzelfde tabblad inlogt geen formulier krijgt zonder herstel
+ * (security-review QS8-1099, L1). Ook voor tests.
+ */
 export function vergeetHerstelmelding(): void {
-  herstelGemeld = false;
+  zetHerstelmelding(false);
 }
 
 /** Het signaal van deze paginalading. */
-export function herstelsignaal(): Herstelsignaal {
-  return { herstel: ADRES_BIJ_START.code && herstelGemeld, fout: ADRES_BIJ_START.fout, code: ADRES_BIJ_START.code };
+export function herstelsignaal(gemeld: boolean = herstelGemeld): Herstelsignaal {
+  return { herstel: ADRES_BIJ_START.code && gemeld, fout: ADRES_BIJ_START.fout, code: ADRES_BIJ_START.code };
+}
+
+function abonneer(luisteraar: () => void): () => void {
+  luisteraars.add(luisteraar);
+  return () => luisteraars.delete(luisteraar);
+}
+
+/** Het signaal voor een scherm: rendert opnieuw zodra auth-js het herstel meldt of het vergeten wordt. */
+export function useHerstelsignaal(): Herstelsignaal {
+  return herstelsignaal(useSyncExternalStore(abonneer, () => herstelGemeld, () => herstelGemeld));
 }
 
 /** Wat het scherm voor een nieuw wachtwoord toont. */

@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  *   C  `herstel: ADRES_BIJ_START.code` (zonder `herstelGemeld`)      → 2 rood: "andere browser" en "met de hand"
  *   D  `emailRedirectTo` weg uit `signUpWithEmail()`                → 1 rood: "aanmelden, zelfde browser"
  *   E  `vergeetLinksignaal('elders')` weg uit `volgLinkOpGebeurtenis()` → 1 rood: "Google"
+ *   F  `vergeetHerstelmelding()` bij `SIGNED_OUT` weg                  → 1 rood: "herstel, zelfde browser"
  *
  * ⚠️ Onder A blijven "andere browser" en "login-CSRF" groen. Dat is geen gat in de grendel: deze GoTrue kent alleen
  *    PKCE en geeft implicit nooit tokens, dus zonder PKCE komt er in die twee ook geen sessie. Wat A afvangt, is dat
@@ -174,6 +175,10 @@ describe('PKCE: een link levert alleen in de browser die hem aanvroeg een sessie
     expect(b.locatie.search).toBe('');
     const stand = na.herstel.herstelstand({ laadt: false, heeftSessie: true, signaal: na.herstel.herstelsignaal() });
     expect(stand).toBe('formulier');
+
+    // Uitloggen vergeet het herstel: wie daarna in hetzelfde tabblad inlogt, krijgt geen formulier (review L1).
+    await na.supabase().auth.signOut();
+    expect(na.herstel.herstelsignaal().herstel).toBe(false);
   });
 
   it('herstel, andere browser: geen sessie, en het scherm zegt waarom', async () => {

@@ -27,8 +27,8 @@ describe('linksignaalUit', () => {
     expect(linksignaalUit('', '/', '?link=aanmelding')).toEqual(NIETS);
   });
 
-  it('de tokens van de oude implicit flow zijn geen bevestiging meer (QS8-1099)', () => {
-    expect(linksignaalUit(`#${TOKEN}&type=signup`, '/')).toEqual(NIETS);
+  it('de tokens van de oude implicit flow zijn geen bevestiging meer, wel een link die hier niets opleverde (QS8-1099)', () => {
+    expect(linksignaalUit(`#${TOKEN}&type=signup`, '/')).toEqual({ ...NIETS, elders: true });
   });
 
   it('ziet een gebruikte of verlopen link, op elk pad behalve het herstelpad', () => {

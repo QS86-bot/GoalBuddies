@@ -60,7 +60,9 @@ export function linksignaalUit(hash: string, pad: string, zoek = ''): Linksignaa
   const query = new URLSearchParams(zoek.replace(/^\?/, ''));
   const fout = [params, query].some((p) => p.has('error') || p.has('error_code') || p.has('error_description'));
   const opHerstelpad = pad.replace(/\/+$/, '') === HERSTEL_PAD;
-  const code = !fout && !opHerstelpad && (query.get('code') ?? '') !== '';
+  // ⚠️ Een `#access_token` uit een mail van vóór de overstap op PKCE telt als een code die hier niets opleverde: auth-js
+  //    neemt hem niet meer over, en het adres is wel bevestigd (security-review QS8-1099, L4).
+  const code = !fout && !opHerstelpad && ((query.get('code') ?? '') !== '' || params.has('access_token'));
   return {
     bevestigd: code && query.get('link') === AANMELDLABEL,
     mislukt: fout && !opHerstelpad,

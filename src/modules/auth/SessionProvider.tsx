@@ -5,7 +5,7 @@ import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 
 import { vergeetLinksignaal } from './linksignaal';
-import { meldHerstel } from './wachtwoordherstel';
+import { meldHerstel, vergeetHerstelmelding } from './wachtwoordherstel';
 
 /**
  * Wie is er ingelogd. Eén bron van waarheid voor de hele app.
@@ -34,6 +34,9 @@ const SessionContext = createContext<SessionContextWaarde>({
  * ⚠️ `PASSWORD_RECOVERY` is onder PKCE het enige bewijs dat een herstellink in déze browser is ingewisseld; zie
  *    `herstelsignaalUit()`. Dit draait vóór `setSession`, zodat de render die volgt het al ziet.
  *
+ * ⚠️ Uitloggen vergeet het herstel: wie daarna in hetzelfde tabblad inlogt, krijgt op `/wachtwoord-nieuw` geen
+ *    formulier zonder herstel (security-review QS8-1099, L1).
+ *
  * ⚠️ Een sessie betekent dat een code uit de adresbalk (als die er was) is ingewisseld. Dan is `elders` geen signaal
  *    meer: wie later in dezelfde paginalading uitlogt, hoort op `/aanmelden` niets over een link.
  *
@@ -41,6 +44,7 @@ const SessionContext = createContext<SessionContextWaarde>({
  */
 export function volgLinkOpGebeurtenis(gebeurtenis: AuthChangeEvent, sessie: Session | null): void {
   if (gebeurtenis === 'PASSWORD_RECOVERY') meldHerstel();
+  if (gebeurtenis === 'SIGNED_OUT') vergeetHerstelmelding();
   if (sessie) vergeetLinksignaal('elders');
 }
 

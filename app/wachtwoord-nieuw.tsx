@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
-  herstelsignaal,
   herstelstand,
   stelNieuwWachtwoordIn,
   useSession,
   VERGETEN_PAD,
   type Herstelstand,
+  useHerstelsignaal,
 } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -34,8 +34,8 @@ const LEGE_STAND = {
 export default function WachtwoordNieuw() {
   useVolgTaal();
   const { session, loading } = useSession();
-  // ⚠️ Elke render opnieuw: `PASSWORD_RECOVERY` kan komen nadat dit scherm er al staat (QS8-1099).
-  const signaal = herstelsignaal();
+  // ⚠️ Een hook en geen `useState`: `PASSWORD_RECOVERY` kan komen nadat dit scherm er al staat (QS8-1099).
+  const signaal = useHerstelsignaal();
   const stand = herstelstand({ laadt: loading, heeftSessie: session !== null, signaal });
 
   return (
