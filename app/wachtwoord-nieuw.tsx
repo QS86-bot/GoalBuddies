@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
-  herstelsignaal,
   herstelstand,
   stelNieuwWachtwoordIn,
   useSession,
   VERGETEN_PAD,
   type Herstelstand,
+  useHerstelsignaal,
 } from '@/modules/auth';
 import { t } from '@/shared/i18n';
 import { useVolgTaal } from '@/shared/i18n/react';
@@ -27,8 +27,12 @@ import { AsyncView, Body, Button, Caption, Card, Field, Knoppenrij, Screen } fro
 export default function WachtwoordNieuw() {
   useVolgTaal();
   const { session, loading } = useSession();
-  const [signaal] = useState(herstelsignaal);
+  // ⚠️ Een hook en geen `useState`: `PASSWORD_RECOVERY` kan komen nadat dit scherm er al staat (QS8-1099).
+  const signaal = useHerstelsignaal();
   const stand = herstelstand({ laadt: loading, heeftSessie: session !== null, signaal });
+  // ⚠️ Elke titel staat letterlijk als `t('…')`: `tests/beloftes/lege-staten-qs8-998.test.ts` leest ze uit de bron.
+  // `elders` is een link die in een andere browser is aangevraagd (QS8-1099).
+  const nieuweLink = { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) } as const;
 
   return (
     <Screen title={t('auth.herstel.nieuw_titel')} eyebrow={t('aanmelden.eyebrow')} terug={{ naar: '/aanmelden' }}>
@@ -39,18 +43,10 @@ export default function WachtwoordNieuw() {
         isEmpty={(s) => s !== 'formulier'}
         empty={
           stand === 'verlopen'
-            ? {
-                symbool: 'onbekend',
-                title: t('auth.herstel.verlopen_kop'),
-                body: t('auth.herstel.verlopen_tekst'),
-                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
-              }
-            : {
-                symbool: 'onbekend',
-                title: t('auth.herstel.geen_link_kop'),
-                body: t('auth.herstel.geen_link_tekst'),
-                action: { symbool: 'send', label: t('auth.herstel.nieuwe_link'), onPress: () => router.replace(VERGETEN_PAD) },
-              }
+            ? { symbool: 'onbekend', title: t('auth.herstel.verlopen_kop'), body: t('auth.herstel.verlopen_tekst'), action: nieuweLink }
+            : stand === 'elders'
+              ? { symbool: 'onbekend', title: t('auth.herstel.elders_kop'), body: t('auth.herstel.elders_tekst'), action: nieuweLink }
+              : { symbool: 'onbekend', title: t('auth.herstel.geen_link_kop'), body: t('auth.herstel.geen_link_tekst'), action: nieuweLink }
         }
       >
         {() => <Formulier email={session?.user.email ?? null} />}

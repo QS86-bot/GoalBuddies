@@ -78,7 +78,7 @@ export {
 export {
   HERSTEL_PAD,
   VERGETEN_PAD,
-  herstelsignaal,
+  useHerstelsignaal,
   herstelstand,
   herstelWachttijd,
   stelNieuwWachtwoordIn,

@@ -163,6 +163,8 @@ export const nl = {
   'auth.fout.uitloggen': 'Uitloggen lukte niet. Probeer het opnieuw.',
   'auth.link.bevestigd': 'Je adres {email} is bevestigd.',
   'auth.link.mislukt': 'Deze link werkt niet meer. Hij is al gebruikt of verlopen. Is je adres al bevestigd, log dan gewoon in.',
+  'auth.link.elders':
+    'Deze link werkt alleen in de browser waarin je hem aanvroeg. Was het je bevestigingsmail, dan is je adres wel bevestigd: log hier in.',
   // Wachtwoord vergeten — QS8-1059.
   'auth.herstel.vergeten_link': 'Wachtwoord vergeten?',
   'auth.herstel.titel': 'Wachtwoord vergeten',
@@ -184,6 +186,9 @@ export const nl = {
   'auth.herstel.verlopen_tekst': 'De link is verlopen of al gebruikt. Vraag een nieuwe aan.',
   'auth.herstel.geen_link_kop': 'Open de link uit je mail',
   'auth.herstel.geen_link_tekst': 'Een nieuw wachtwoord stel je hier in via de link uit de herstelmail.',
+  'auth.herstel.elders_kop': 'Open de link in dezelfde browser',
+  'auth.herstel.elders_tekst':
+    'Een herstellink werkt alleen in de browser waarin je hem aanvroeg. Vraag hier een nieuwe aan en open die op dit apparaat.',
   'auth.herstel.nieuwe_link': 'Nieuwe link aanvragen',
   'auth.herstel.zelfde': 'Kies een ander wachtwoord dan je vorige.',
 

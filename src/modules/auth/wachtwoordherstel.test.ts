@@ -201,9 +201,10 @@ describe('de bevestigingstekst', () => {
 });
 
 describe('herstelstand', () => {
-  const herstel = { herstel: true, fout: false };
-  const niets = { herstel: false, fout: false };
-  const verlopen = { herstel: false, fout: true };
+  const herstel = { herstel: true, fout: false, code: true };
+  const niets = { herstel: false, fout: false, code: false };
+  const verlopen = { herstel: false, fout: true, code: false };
+  const elders = { herstel: false, fout: false, code: true };
 
   it('opent het formulier alleen met een herstelsignaal en een sessie', () => {
     expect(herstelstand({ laadt: false, heeftSessie: true, signaal: herstel })).toBe('formulier');
@@ -211,6 +212,15 @@ describe('herstelstand', () => {
 
   it('een sessie alleen opent het formulier niet', () => {
     expect(herstelstand({ laadt: false, heeftSessie: true, signaal: niets })).toBe('geen_link');
+  });
+
+  it('een code met een sessie maar zonder herstelmelding opent het formulier niet (QS8-1099)', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: true, signaal: elders })).toBe('geen_link');
+  });
+
+  it('een code zonder sessie is in een andere browser aangevraagd (QS8-1099)', () => {
+    expect(herstelstand({ laadt: false, heeftSessie: false, signaal: elders })).toBe('elders');
+    expect(herstelstand({ laadt: true, heeftSessie: false, signaal: elders })).toBe('laden');
   });
 
   it('een verlopen link wint van alles, ook van een sessie', () => {
@@ -226,14 +236,24 @@ describe('herstelstand', () => {
     expect(herstelstand({ laadt: false, heeftSessie: false, signaal: herstel })).toBe('verlopen');
   });
 
-  it('leest de vormen die GoTrue in de adresbalk zet', () => {
-    expect(herstelsignaalUit('#access_token=x&refresh_token=y&type=recovery')).toEqual(herstel);
-    expect(herstelsignaalUit('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual(
-      verlopen,
-    );
-    expect(herstelsignaalUit('', '?error_description=x')).toEqual(verlopen);
-    expect(herstelsignaalUit('#access_token=x&type=signup')).toEqual(niets);
-    expect(herstelsignaalUit('', '')).toEqual(niets);
+  const op = (zoek: string, hash = '', pad = '/wachtwoord-nieuw') => ({ hash, zoek, pad });
+
+  it('leest de vormen die GoTrue onder PKCE in de adresbalk zet', () => {
+    expect(herstelsignaalUit(op('?code=abc&sb_flow_id=f'), true)).toEqual(herstel);
+    expect(herstelsignaalUit(op('?code=abc'), false)).toEqual(elders);
+    expect(herstelsignaalUit(op('?code=abc', '', '/wachtwoord-nieuw/'), true)).toEqual(herstel);
+    const fout = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid&sb=';
+    expect(herstelsignaalUit(op('?error_code=otp_expired', fout), true)).toEqual(verlopen);
+    expect(herstelsignaalUit(op('?error_description=x'), false)).toEqual(verlopen);
+    expect(herstelsignaalUit(op('', ''), true)).toEqual(niets);
+  });
+
+  it('een code buiten het herstelpad is geen herstel', () => {
+    expect(herstelsignaalUit(op('?code=abc', '', '/'), true)).toEqual(niets);
+  });
+
+  it('de tokens van de oude implicit flow zijn geen herstel meer, wel een link die hier niets opleverde (QS8-1099)', () => {
+    expect(herstelsignaalUit(op('', '#access_token=x&refresh_token=y&type=recovery'), false)).toEqual(elders);
   });
 });
 

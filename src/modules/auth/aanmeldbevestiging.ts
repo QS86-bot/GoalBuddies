@@ -1,3 +1,4 @@
+import { clientEnv } from '../../lib/env';
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { invoerfout } from '../../shared/api';
@@ -5,6 +6,7 @@ import { t } from '../../shared/i18n';
 import { now } from '../../shared/time';
 
 import type { Uitkomst } from './api';
+import { aanmeldRedirect } from './linksignaal';
 import { emailSchema } from './schemas';
 import { isZekerGeenVerbinding } from './wachtwoordherstel';
 
@@ -58,7 +60,11 @@ export async function opnieuwVersturen(
   if (bevestigWachttijd(nu) > 0) return { ok: false, melding: t('auth.inbox.wacht') };
 
   const begin = klok();
-  const { error } = await supabase().auth.resend({ type: 'signup', email: gevalideerd.data });
+  const { error } = await supabase().auth.resend({
+    type: 'signup',
+    email: gevalideerd.data,
+    options: { emailRedirectTo: aanmeldRedirect(clientEnv().appUrl) },
+  });
 
   if (error) {
     reportError(error, 'auth.resendSignup');

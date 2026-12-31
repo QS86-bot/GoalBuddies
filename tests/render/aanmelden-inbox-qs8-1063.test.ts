@@ -21,7 +21,7 @@ import { renderScherm, router, ruimAllesOp } from './scherm';
 const db = vi.hoisted(() => ({ signUp: vi.fn(), resend: vi.fn() }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: () => ({ auth: { signUp: db.signUp, resend: db.resend } }) }));
-vi.mock('@/lib/env', () => ({ clientEnv: () => ({}) }));
+vi.mock('@/lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://app.test' }) }));
 vi.mock('@/lib/observability', () => ({ reportError: vi.fn() }));
 vi.mock('@/modules/auth', async () => ({
   ...(await vi.importActual<object>('../../src/modules/auth/api')),
@@ -121,7 +121,11 @@ describe('check je inbox (K13)', () => {
     });
     await s.klik(t('auth.inbox.opnieuw'));
 
-    expect(db.resend).toHaveBeenCalledWith({ type: 'signup', email: ADRES });
+    expect(db.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: ADRES,
+      options: { emailRedirectTo: 'https://app.test/?link=aanmelding' },
+    });
     expect(s.tekst()).toContain(t('auth.inbox.opnieuw_gedaan'));
     expect(s.isUitgeschakeld(t('auth.inbox.opnieuw'))).toBe(true);
   });

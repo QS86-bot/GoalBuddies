@@ -19,7 +19,7 @@ const resend = vi.fn();
 vi.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 vi.mock('../../lib/supabase', () => ({ supabase: () => ({ auth: { signUp, resend } }) }));
 vi.mock('../../lib/observability', () => ({ reportError: vi.fn() }));
-vi.mock('../../lib/env', () => ({ clientEnv: () => ({}) }));
+vi.mock('../../lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://goalbuddies.q-projects.tech/' }) }));
 
 const { signUpWithEmail } = await import('./api');
 const { BEVESTIG_WACHTTIJD_MS, bevestigWachttijd, opnieuwVersturen, vergeetLaatsteBevestigmail } = await import(
@@ -65,7 +65,12 @@ describe('aanmelden zegt of er bevestigd moet worden', () => {
 describe('mail opnieuw sturen', () => {
   it('vraagt Supabase om de aanmeldmail, met het genormaliseerde adres', async () => {
     expect(await opnieuwVersturen('  Iemand@Example.com ', T0)).toEqual({ ok: true });
-    expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'iemand@example.com' });
+    expect(resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'iemand@example.com',
+      // ⚠️ Het label waaraan de onboarding onder PKCE een bevestiging herkent (QS8-1099).
+      options: { emailRedirectTo: 'https://goalbuddies.q-projects.tech/?link=aanmelding' },
+    });
   });
 
   it('weigert een ongeldig adres zonder Supabase aan te roepen', async () => {

@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 import { isAuthApiError, isAuthRetryableFetchError, isAuthSessionMissingError } from '@supabase/supabase-js';
 
 import { clientEnv } from '../../lib/env';
@@ -165,58 +167,118 @@ export async function vraagHerstelAan(
 }
 
 export interface Herstelsignaal {
-  /** De link kwam als herstellink binnen (`type=recovery`). */
+  /** De link is in déze browser ingewisseld als herstel: auth-js meldde `PASSWORD_RECOVERY`. */
   readonly herstel: boolean;
   /** De link was verlopen of ongeldig (`error`, `error_code`). */
   readonly fout: boolean;
+  /** Er kwam een code op het herstelpad binnen. Zonder sessie is hij elders aangevraagd. */
+  readonly code: boolean;
 }
 
-/** Leest een URL-hash of querystring. Puur, zodat de vormen te toetsen zijn. */
-export function herstelsignaalUit(...delen: readonly string[]): Herstelsignaal {
-  let herstel = false;
-  let fout = false;
-  for (const deel of delen) {
-    const params = new URLSearchParams(deel.replace(/^[#?]/, ''));
-    if (params.get('type') === 'recovery') herstel = true;
-    if (params.has('error') || params.has('error_code') || params.has('error_description')) fout = true;
-  }
-  return { herstel, fout };
+/** Wat de adresbalk bij het laden van de bundel droeg. */
+export interface Adresbalk {
+  readonly hash: string;
+  readonly zoek: string;
+  readonly pad: string;
 }
 
-function adresdeel(deel: 'hash' | 'search'): string {
+/**
+ * Leest de adresbalk en of auth-js een herstel meldde. Puur, zodat de vormen te toetsen zijn.
+ *
+ * ⚠️⚠️ **Onder PKCE (QS8-1099) is `type=recovery` in de link geen bewijs meer, en dat was hij ook nooit.** De link
+ *    eindigt nu op `?code=…`, zonder type. Het bewijs is de gebeurtenis `PASSWORD_RECOVERY`: die geeft auth-js alleen
+ *    als de verifier in déze opslag met `/recovery` is opgeslagen, dus als déze browser het herstel aanvroeg
+ *    (`getCodeChallengeAndMethod(…, isPasswordRecovery)` en `_exchangeCodeForSession` in auth-js 2.112.3). Een
+ *    ingelogde gebruiker die `/wachtwoord-nieuw?code=x` met de hand opent, krijgt dus geen formulier, en een
+ *    herstellink met andermans code (login-CSRF, QS8-1059) levert geen sessie op.
+ *
+ * ⚠️ De URL ná de inwisseling lezen (is de code weg?) is met opzet níét de toets: auth-js meldt de sessie vóór hij
+ *    de code uit de adresbalk haalt, en dan hangt de uitkomst af van wanneer React rendert.
+ */
+export function herstelsignaalUit(adres: Adresbalk, herstelGemeld: boolean): Herstelsignaal {
+  const delen = [adres.hash, adres.zoek].map((deel) => new URLSearchParams(deel.replace(/^[#?]/, '')));
+  const fout = delen.some((p) => p.has('error') || p.has('error_code') || p.has('error_description'));
+  const opHerstelpad = adres.pad.replace(/\/+$/, '') === HERSTEL_PAD;
+  // ⚠️ Een `#access_token` uit een mail van vóór de overstap telt ook: auth-js neemt hem niet meer over, en dan is
+  //    "vraag een nieuwe aan" het eerlijke antwoord (security-review QS8-1099, L4).
+  const code = opHerstelpad && ((delen[1]?.get('code') ?? '') !== '' || delen[0]?.has('access_token') === true);
+  return { herstel: code && herstelGemeld && !fout, fout, code: code && !fout };
+}
+
+function adresdeel(deel: 'hash' | 'search' | 'pathname'): string {
   if (typeof window === 'undefined') return '';
   const waarde: unknown = window.location?.[deel];
   return typeof waarde === 'string' ? waarde : '';
 }
 
 /**
- * Wat de link uit de mail in de adresbalk achterliet, gelezen bij het laden van
- * de bundel.
+ * Wat de link uit de mail in de adresbalk achterliet, gelezen bij het laden van de bundel.
  *
- * ⚠️ **Bij het laden en niet in het scherm.** `detectSessionInUrl` leest de hash
- *    bij de eerste `supabase()`-aanroep en wist hem na een geslaagde link
- *    (`window.location.hash = ''`). Het scherm komt pas na de routewacht, en dan
- *    is `type=recovery` weg. Een foute link laat GoTrue wél staan.
+ * ⚠️ **Bij het laden en niet in het scherm.** `detectSessionInUrl` wisselt de code bij de eerste
+ *    `supabase()`-aanroep in en haalt hem daarna uit de adresbalk. Het scherm komt pas na de routewacht.
  *
- * ⚠️ Alleen het afgeleide signaal, nooit de hash zelf: die draagt het access- en
- *    refresh-token, en een moduleconstante leeft zo lang als de app (security-review).
+ * ⚠️ Alleen het afgeleide signaal, nooit de code zelf: een moduleconstante leeft zo lang als de app.
  */
-const SIGNAAL_BIJ_START: Herstelsignaal = herstelsignaalUit(adresdeel('hash'));
+const ADRES_BIJ_START = herstelsignaalUit(
+  { hash: adresdeel('hash'), zoek: adresdeel('search'), pad: adresdeel('pathname') },
+  true,
+);
+
+/**
+ * Of auth-js in deze paginalading `PASSWORD_RECOVERY` meldde; gezet door `SessionProvider`.
+ *
+ * ⚠️ **Een kleine store en geen losse variabele (security-review QS8-1099, M3).** Het scherm moet opnieuw renderen
+ *    als de melding binnenkomt, ook als die ná de sessie komt: dan verandert `session` niet meer, en zou een losse
+ *    variabele die het scherm per render leest pas bij toeval gezien worden.
+ */
+let herstelGemeld = false;
+const luisteraars = new Set<() => void>();
+
+function zetHerstelmelding(waarde: boolean): void {
+  if (herstelGemeld === waarde) return;
+  herstelGemeld = waarde;
+  for (const luisteraar of luisteraars) luisteraar();
+}
+
+/** `SessionProvider` roept dit aan bij de gebeurtenis `PASSWORD_RECOVERY`. */
+export function meldHerstel(): void {
+  zetHerstelmelding(true);
+}
+
+/**
+ * Vergeet de melding: bij uitloggen, zodat wie daarna in hetzelfde tabblad inlogt geen formulier krijgt zonder herstel
+ * (security-review QS8-1099, L1). Ook voor tests.
+ */
+export function vergeetHerstelmelding(): void {
+  zetHerstelmelding(false);
+}
 
 /** Het signaal van deze paginalading. */
-export function herstelsignaal(): Herstelsignaal {
-  const nu = herstelsignaalUit(adresdeel('hash'), adresdeel('search'));
-  return { herstel: SIGNAAL_BIJ_START.herstel || nu.herstel, fout: SIGNAAL_BIJ_START.fout || nu.fout };
+export function herstelsignaal(gemeld: boolean = herstelGemeld): Herstelsignaal {
+  return { herstel: ADRES_BIJ_START.code && gemeld, fout: ADRES_BIJ_START.fout, code: ADRES_BIJ_START.code };
+}
+
+function abonneer(luisteraar: () => void): () => void {
+  luisteraars.add(luisteraar);
+  return () => luisteraars.delete(luisteraar);
+}
+
+/** Het signaal voor een scherm: rendert opnieuw zodra auth-js het herstel meldt of het vergeten wordt. */
+export function useHerstelsignaal(): Herstelsignaal {
+  return herstelsignaal(useSyncExternalStore(abonneer, () => herstelGemeld, () => herstelGemeld));
 }
 
 /** Wat het scherm voor een nieuw wachtwoord toont. */
-export type Herstelstand = 'laden' | 'verlopen' | 'geen_link' | 'formulier';
+export type Herstelstand = 'laden' | 'verlopen' | 'elders' | 'geen_link' | 'formulier';
 
 /**
  * ⚠️ **Een sessie alleen is niet genoeg voor het formulier.** Zonder het
  *    herstelsignaal is dit een ingelogde gebruiker die de route met de hand
  *    opent, en dan is het geen herstel maar een wachtwoordwissel zonder het oude
  *    wachtwoord. Die staat de API toe, het scherm biedt hem niet aan.
+ *
+ * ⚠️ **`elders` is een code zonder sessie.** Onder PKCE is dat een link die in een andere browser of op een ander
+ *    apparaat is aangevraagd (QS8-1099). De link is dan al verzilverd; een nieuwe aanvragen op dít apparaat werkt.
  */
 export function herstelstand(stand: {
   readonly laadt: boolean;
@@ -225,8 +287,9 @@ export function herstelstand(stand: {
 }): Herstelstand {
   if (stand.signaal.fout) return 'verlopen';
   if (stand.laadt) return 'laden';
-  if (!stand.signaal.herstel) return 'geen_link';
-  return stand.heeftSessie ? 'formulier' : 'verlopen';
+  if (stand.signaal.herstel) return stand.heeftSessie ? 'formulier' : 'verlopen';
+  if (stand.signaal.code && !stand.heeftSessie) return 'elders';
+  return 'geen_link';
 }
 
 /** Vertaalt een fout van `updateUser`. Puur, net als `vertaal()` in `api.ts`. */

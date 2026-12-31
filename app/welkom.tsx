@@ -22,6 +22,7 @@ import { Body, Button, Card, Knoppenrij, Screen } from '@/shared/ui';
 export default function Welkom() {
   useVolgTaal();
   const linkMislukt = useLinksignaal('mislukt');
+  const linkElders = useLinksignaal('elders');
   const [afscheid] = useState(neemAfscheid);
   return (
     <Screen title={t('welkom.kop')} eyebrow={t('aanmelden.eyebrow')}>
@@ -30,9 +31,9 @@ export default function Welkom() {
           <Body>{t('welkom.afscheid')}</Body>
         </Card>
       ) : null}
-      {linkMislukt ? (
+      {linkMislukt || linkElders ? (
         <Card nested>
-          <Body>{t('auth.link.mislukt')}</Body>
+          <Body>{t(linkMislukt ? 'auth.link.mislukt' : 'auth.link.elders')}</Body>
         </Card>
       ) : null}
       <Body>{t('welkom.belofte')}</Body>

@@ -20,6 +20,7 @@ const signUp = vi.fn();
 // `api.ts` leest `Platform.OS` voor de OAuth-route; vitest kan de Flow-bron van
 // react-native niet laden, en hier doet dat veld niets.
 vi.mock('react-native', () => ({ Platform: { OS: 'web' } }));
+vi.mock('../../lib/env', () => ({ clientEnv: () => ({ appUrl: 'https://goalbuddies.q-projects.tech' }) }));
 
 vi.mock('../../lib/supabase', () => ({
   supabase: () => ({ auth: { signUp } }),

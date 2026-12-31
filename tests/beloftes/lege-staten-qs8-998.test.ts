@@ -91,10 +91,11 @@ describe('elke lege staat in de app', () => {
     );
     const plekken = bronnen.reduce((n, b) => n + (b.match(/\bempty=\{|<EmptyState\b/g) ?? []).length, 0);
     // Vijf plekken kiezen uit twee lege staten: het Beloftescherm, de groepstaken van een teamgroep (QS8-1013), en het
-    // herstelscherm: een verlopen link of geen link (QS8-1059). Een vierde: de weekdoelen op Vandaag, zonder een enkel
+    // herstelscherm, dat er sinds QS8-1099 uit drie kiest: een verlopen link, een link uit een andere browser of geen
+    // link (QS8-1059), en daarom twee telt. Een vierde: de weekdoelen op Vandaag, zonder een enkel
     // doel of zonder weekdoel (QS8-1068, K05). Een vijfde: de kaart "doel delen" op de groepspagina, zonder een enkel
     // doel of met al je doelen al in deze groep (QS8-1058).
-    expect(staten.length).toBe(plekken + 5);
+    expect(staten.length).toBe(plekken + 6);
   });
 
   it('kiest een symbool of staat in het register', () => {
