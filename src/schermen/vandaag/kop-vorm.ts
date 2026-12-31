@@ -1,4 +1,6 @@
+import { opmaaktaal, t } from '@/shared/i18n';
 import type { Beoordeelstand } from '@/shared/standen';
+import { toonDatum } from '@/shared/time';
 import type { Paginameldingen } from '@/shared/ui';
 
 import { tellers } from './tellers-vorm';
@@ -25,4 +27,17 @@ export function vandaagKop(
     reeks: reeks !== null && reeks > 0 ? reeks : null,
     meldingen: beoordeel.aantal > 0 && !beoordeel.mislukt ? { aantal: beoordeel.aantal, onOpen: open } : undefined,
   };
+}
+
+/**
+ * De regel boven de titel: de week die je nu kunt afsluiten.
+ *
+ * ⚠️ **In de coulance is dat de vorige week**, net als de kaarten eronder (`afTeSluiten`). Het duwtje telt de dagen van
+ *    de lopende week en zwijgt daarom in de coulance — QS8-1100, besluit Quinten (optie 1). Kop, zin en kaart noemen
+ *    zo nooit twee verschillende weken; `tests/render/vandaag-coulance-kop-qs8-1100.test.ts` legt dat vast.
+ */
+export function weekregel(v: Pick<ReturnType<typeof useVandaag>, 'afTeSluiten'>): string {
+  return v.afTeSluiten
+    ? t('vandaag.eyebrow_week', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })
+    : t('vandaag.eyebrow_deze');
 }

@@ -11,6 +11,6 @@ export { VandaagStandBlok } from './StandBlok';
 export { useVandaag } from './useVandaag';
 export { WeekstrookBlok } from './Weekstrook';
 export { TellersBlok } from './Tellers';
-export { vandaagKop } from './kop-vorm';
+export { vandaagKop, weekregel } from './kop-vorm';
 export { NachtuilKaart } from './NachtuilKaart';
 export { NaIndienenKaart } from './NaIndienenKaart';
