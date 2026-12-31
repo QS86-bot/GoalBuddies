@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 // ⚠️ Een `.mjs` zonder eigen typings — zelfde patroon als de scripttoetsen.
 import { ontleed, tekstbeeld, vergelijk, VRAAG } from '../../scripts/definercatalogus-controle.mjs';
 import { psqlMetInvoer, stackBeschikbaarOfFaal } from './psql-stack';
+import { proefId } from './proefid';
 
 /**
  * De naad tussen `VRAAG` en `ontleed()` van `definercatalogus:controle` (QS8-1096).
@@ -176,4 +177,120 @@ describe.skipIf(!beschikbaar)('de vraag van definercatalogus:controle op de echt
     },
     TEST_TIMEOUT,
   );
+
+  /**
+   * De foreign keys met een actie (QS8-1101, F1 en F2).
+   *
+   * ⚠️ De sleutel komt hier uit de echte catalogus en gaat door `kort()`; de scripttoets
+   *    voedt `fkMeldingen()` met sleutels die met de hand geschreven zijn. Deze toetsen houden
+   *    die twee spellingen bij elkaar, ook voor een samengestelde sleutel, `set null (kolom)`
+   *    en een kolomnaam met een komma erin.
+   */
+  it(
+    'ziet een nieuwe foreign key met een actie, in de spelling van het register (F1)',
+    () => {
+      const uit = meldingenNa(
+        'create table public.ijk_kind (a uuid, "b, c" uuid,\n' +
+          '  foreign key (a, "b, c") references public.todo_fotos (id, user_id) on delete set null (a));',
+      );
+      expect(uit).toEqual([
+        'foreign key `ijk_kind(a, "b, c") → todo_fotos(id, user_id) on delete set null on update no action (a)` schrijft buiten RLS ' +
+          'en staat niet in FK_ACTIES — zet hem in de groep `todo_fotos`, met een reden voor F1 en F2',
+      ]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'ziet een bestaande foreign key met een andere actie, en laat restrict met rust',
+    () => {
+      const uit = meldingenNa(
+        'alter table public.reports drop constraint reports_message_id_fkey;\n' +
+          'alter table public.reports add foreign key (message_id) references public.chat_messages (id) on delete cascade;\n' +
+          'alter table public.feedback add column ijk_doel uuid references public.goals (id) on delete restrict;',
+      );
+      expect(uit).toHaveLength(2);
+      expect(uit).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining('`reports(message_id) → chat_messages(id) on delete cascade on update no action` schrijft buiten RLS'),
+          expect.stringContaining('FK_ACTIES noemt `reports(message_id) → chat_messages(id) on delete set null on update no action`, maar die foreign key bestaat niet'),
+        ]),
+      );
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'ziet dat een client een ouder kan verwijderen of de doelkolom van een on update-actie kan wijzigen (F1)',
+    () => {
+      const uit = meldingenNa(
+        'grant delete on public.goals to authenticated;\n' +
+          'create policy ijk_weg on public.goals for delete to authenticated using (owner_id = (select auth.uid()));\n' +
+          'grant update (user_id) on public.completions to authenticated;\n' +
+          'create policy ijk_wijzig on public.completions for update to authenticated using (true);',
+      );
+      expect(uit).toHaveLength(2);
+      expect(uit).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/^FK_ACTIES `goals`: het register zegt dat een client geen rij kan verwijderen, de catalogus zegt wel/),
+          expect.stringMatching(/^FK_ACTIES `completions`: .*`on update`-actie kan wijzigen, de catalogus zegt wel/),
+        ]),
+      );
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'een policy met false telt niet als verwijderrecht, een policy voor service_role ook niet',
+    () => {
+      const uit = meldingenNa(
+        'grant delete on public.goals to authenticated;\n' +
+          'create policy ijk_dicht on public.goals for delete to authenticated using (false);\n' +
+          'create policy ijk_dienst on public.goals for delete to service_role using (true);',
+      );
+      expect(uit).toEqual([]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'ziet een delete-policy voor een rol waarvan authenticated lid is (security-review M2)',
+    () => {
+      // ⚠️ Een rol is clusterbreed en `create role` valt niet terug met de transactie mee in elke versie;
+      //    hier wel (Postgres 16), en de naam is uniek voor deze toets.
+      const uit = meldingenNa(
+        'create role ijk_tussenrol nologin;\ngrant ijk_tussenrol to authenticated with inherit true;\n' +
+          'grant delete on public.goals to authenticated;\n' +
+          'create policy ijk_via_rol on public.goals for delete to ijk_tussenrol using (owner_id = (select auth.uid()));',
+      );
+      expect(uit).toEqual([expect.stringMatching(/^FK_ACTIES `goals`: het register zegt dat een client geen rij kan verwijderen, de catalogus zegt wel/)]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'RLS weigert vóór de foreign key afgaat: een onbekend doel-id is geen orakel (F2)',
+    () => {
+      // ⚠️ De reden voor F2 in FK_ACTIES leunt hierop. Als eigenaar (zonder RLS) valt dezelfde insert op
+      //    de foreign key (23503); als `authenticated` op RLS (42501), en dat is voor een bestaand doel van
+      //    een ander precies dezelfde fout. Draait Postgres die volgorde ooit om, dan wordt dit rood.
+      const sqlstate = (rol: string) => {
+        const uit = psqlMetInvoer(
+          'begin;\n' +
+            `select set_config('request.jwt.claims', '{"sub":"${proefId(1)}","role":"authenticated"}', true);\n` +
+            `set local role ${rol};\n` +
+            `do $$ begin insert into public.goal_interviews (goal_id, answers) values ('${proefId(2)}', '{}');\n` +
+            "exception when others then perform set_config('ijk.sqlstate', sqlstate || ' ' || sqlerrm, true); end $$;\n" +
+            "select 'sqlstate=' || current_setting('ijk.sqlstate', true);\nrollback;\n",
+        );
+        return uit.split('\n').find((r) => r.startsWith('sqlstate=')) ?? '';
+      };
+      // ⚠️ Op de tekst en niet alleen op 42501: dat is ook de code van een ontbrekend kolomrecht, en dan
+      //    meet deze toets een grant in plaats van de volgorde.
+      expect(sqlstate('postgres')).toMatch(/^sqlstate=23503 .*violates foreign key constraint "goal_interviews_goal_id_fkey"/);
+      expect(sqlstate('authenticated')).toBe('sqlstate=42501 new row violates row-level security policy for table "goal_interviews"');
+    },
+    TEST_TIMEOUT,
+  );
 });
+

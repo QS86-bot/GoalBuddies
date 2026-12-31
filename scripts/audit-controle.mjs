@@ -128,15 +128,27 @@ export const NAGEKEKEN = {
   uuid: {
     ernst: 'moderate',
     advisories: [1119441],
-    reparatie: 'gratis',
+    reparatie: 'brekend',
     in_bundel: false,
-    marker: 'stringify.unsafe',
+    marker: "Can't create more than 10M uuids/sec",
     reden:
       'Zit onder `xcode` via `@expo/config-plugins` — prebuild-tooling. De uuid-code die wél ' +
       'in de bundel staat is Expo\'s eigen implementatie (`expo-modules-core/src/uuid/`). ' +
       '📏 Op 05-11-2026 (QS8-669) zegt npm dat de reparatie niet meer brekend is (`fixAvailable: true`); ' +
       'ernst en nummer zijn gelijk gebleven. Bundelmeting opnieuw gedaan: **nul** treffers op ' +
-      '`stringify.unsafe`. Niet gerepareerd: QS8-669 raakte de lockfile niet.',
+      '`stringify.unsafe`. Niet gerepareerd: QS8-669 raakte de lockfile niet. ' +
+      '📏 **Opnieuw nagekeken op 31-12-2026 (QS8-1102):** npm zegt `brekend` (`fixAvailable` is ' +
+      '`expo@52.0.49`, een downgrade); nummer, ernst en boom (`xcode@3.0.1 > uuid@7.0.3`) zijn ' +
+      'gelijk. ⚠️⚠️ **De oude marker kon nooit raken:** `stringify.unsafe` bestaat pas sinds ' +
+      'uuid 8.x, en `node_modules/uuid` is 7.0.3 — nul treffers was dus geen meting. De marker is ' +
+      'nu de foutmelding van v1 uit uuid@7.0.3 zelf, die niet in `expo-modules-core` staat: ' +
+      'verse `npm run build` met dummy-EXPO_PUBLIC-waarden, **nul** treffers, tegen 403 op ' +
+      '`supabase`. ⚠️ De v3/v5-foutmelding (`namespace must be uuid string or an Array of 16 ' +
+      'byte values`) staat er wél één keer in, en die komt uit Expo\'s eigen port ' +
+      '(`expo-modules-core/src/uuid/lib/v35.ts`), die npm niet als `uuid` telt. Eigen code ' +
+      'gebruikt alleen `crypto.randomUUID()`. **Wordt zwaarder als:** eigen code de uuid v3/v5 ' +
+      'van Expo met een `buf`-argument gaat aanroepen, of de v1-marker in `dist/` opduikt. ' +
+      'Uitleg in `docs/decisions/2026-12-31-ws-gepatcht-glob-en-uuid-nagekeken.md`.',
   },
   '@xmldom/xmldom': {
     ernst: 'high',
@@ -260,8 +272,8 @@ export const NAGEKEKEN = {
   },
   glob: {
     ernst: 'moderate',
-    advisories: [1250818],
-    reparatie: 'gratis',
+    advisories: [1250818, 1255212, 1255221],
+    reparatie: 'brekend',
     in_bundel: false,
     marker: 'nocase option contradicts provided scurry option',
     reden:
@@ -289,7 +301,17 @@ export const NAGEKEKEN = {
       '1250818 staat er nog, met `>=13.0.5 <=14.0.5`. Er is niets aan de boom veranderd ' +
       '(`glob@13.0.7` onder dezelfde vijf ouders). Een verse `npm run build` met ' +
       'dummy-EXPO_PUBLIC-waarden geeft opnieuw **nul** treffers op de marker, tegen 327 op ' +
-      '`supabase`. Uitleg in `docs/decisions/2026-12-22-plist-nagekeken-en-een-glob-advisory-ingetrokken.md`.',
+      '`supabase`. Uitleg in `docs/decisions/2026-12-22-plist-nagekeken-en-een-glob-advisory-ingetrokken.md`. ' +
+      '📏 **Opnieuw nagekeken op 31-12-2026 (QS8-1102):** twee advisories erbij, 1255212 ' +
+      '(`includeChildMatches:false`-ignorepatroon uit een niet-ge-escapete mapnaam, ' +
+      '`>=10.4.0 <=15.0.4`) en 1255221 (omzeiling van `childrenIgnored()` bij letterlijke ' +
+      'padprefixen, `>=9.2.0 <15.0.14`). Beide gaan over `ignore`, net als 1250818. Geen ' +
+      '13.x-reparatie: 13.0.7 is de laatste 13.x, en alle ouders vragen nog `^13.0.0`. npm zegt ' +
+      'nu `brekend` (`expo@52.0.49`). Boom ongewijzigd (`glob@13.0.7`). Verse `npm run build` ' +
+      'met dummy-EXPO_PUBLIC-waarden: **nul** treffers op de marker en op `cannot ignore child ' +
+      'matches, ignore lacks add() method.`, tegen 403 op `supabase`. **Wordt zwaarder als:** ' +
+      'eigen code `glob` gaat gebruiken met een `ignore` of een mapnaam uit invoer van buiten. ' +
+      'Uitleg in `docs/decisions/2026-12-31-ws-gepatcht-glob-en-uuid-nagekeken.md`.',
   },
   minimatch: {
     ernst: 'moderate',
