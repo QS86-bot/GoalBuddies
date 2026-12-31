@@ -316,8 +316,8 @@ dat `docs/DEPLOY.md` §2.10. Tot en met stap 11 daarvan draaien `rollover.yml` e
    **Meet ze dus, tel ze niet op:** bij het samengaan met `main` is het antwoord
    `npm run poort` of `npm run tellers`, nooit het hoogste van twee getallen.
 <!-- POORTSTAND:BEGIN — gegenereerd door `npm run poortstand` -->
-Typecheck, lint en alle 91 controlescripts groen;
-`npm run poort` meldt 97 stappen.
+Typecheck, lint en alle 92 controlescripts groen;
+`npm run poort` meldt 98 stappen.
 <!-- POORTSTAND:EINDE -->
    ⚠️ **Vier ervan meten niets zonder de credentials van het échte project**
    (`adviseur`, `functies`, `register`, `wachtwoord`), en de poort noemt dat

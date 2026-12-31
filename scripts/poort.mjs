@@ -113,6 +113,10 @@ export const HEEFT_DATABASE_NODIG = new Set([
   // ⚠️ Leest `pg_proc` en `pg_get_viewdef()`: welke functie of view buiten `net`
   //    `net.*` noemt en voor anon of authenticated bruikbaar is (QS8-893).
   'netaanroep:controle',
+  // ⚠️ Speelt de migraties af op een eigen lege database en leest daarna `pg_proc`,
+  //    `pg_aggregate`, `pg_depend` en `pg_class` (QS8-1096), en sinds QS8-1101 ook
+  //    `pg_constraint` en `pg_policy` voor de foreign keys met een actie. Zonder server meet hij niets.
+  'definercatalogus:controle',
 ]);
 
 /**

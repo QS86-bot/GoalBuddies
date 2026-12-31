@@ -2,8 +2,7 @@ import { useRouter } from 'expo-router';
 
 import { useSession } from '@/modules/auth';
 import { useTeBeoordelen } from '@/modules/completions';
-import { opmaaktaal, t } from '@/shared/i18n';
-import { toonDatum } from '@/shared/time';
+import { t } from '@/shared/i18n';
 import { Foutbundel, Foutbundelmelding, Opkomst, Paginakop, Screen, TeBeoordelenKaart } from '@/shared/ui';
 import {
   BadgeBlok,
@@ -25,6 +24,7 @@ import {
   ToevoegKnoppen,
   useVandaag,
   vandaagKop,
+  weekregel,
   WachtendBlok,
   WeekstrookBlok,
   Zone,
@@ -54,13 +54,6 @@ export default function Vandaag() {
       <VandaagInhoud />
     </Opkomst>
   );
-}
-
-/** De regel boven de titel: de week die je nu kunt afsluiten. */
-function weekregel(v: ReturnType<typeof useVandaag>): string {
-  return v.afTeSluiten
-    ? t('vandaag.eyebrow_week', { datum: toonDatum(v.afTeSluiten.startDate, opmaaktaal()) })
-    : t('vandaag.eyebrow_deze');
 }
 
 function VandaagInhoud() {

@@ -1884,7 +1884,25 @@ Wat er staat:
 | | |
 |---|---|
 | **Site URL** | `https://goalbuddies.q-projects.tech` |
-| **Redirect URLs** | `https://goalbuddies.q-projects.tech/**`, `http://localhost:8081/**`, `goalbuddies://**` |
+| **Redirect URLs** | `https://goalbuddies.q-projects.tech/**`, `http://localhost:8081/**` |
+
+⚠️ **`goalbuddies://**` staat er sinds 30-12-2026 niet meer op (QS8-1097).** Een eigen
+schema kan elke Android-app claimen, en met de implicit flow staan de tokens in het
+terugkeeradres; met Google aan was dat een weg om ze te onderscheppen
+(security-review QS8-25, H2). ⚠️ **PKCE maakt het niet veilig om het terug te
+zetten**: deze aanval start de aanvaller zelf, en dan kiest hij ook de
+code-verifier. Een native terugkeer vraagt een geverifieerde https-link (App Link
+of Universal Link op ons domein) of native Google Sign-In met `signInWithIdToken`.
+Op productie geldt dit pas nadat `npm run auth:urls:zet` gedraaid heeft.
+
+⚠️ **`localhost` blijft een restrisico** (besluit Quinten, 30-12-2026). Op een
+telefoon kan elke app op `localhost:8081` luisteren. En Supabase Auth laat
+`http://127.0.0.1:<elke poort>/` altijd door, los van deze lijst.
+
+⚠️ **`auth:urls` weigert, ook zonder `--zet`, een Site URL die niet `https://` is
+op een host uit `SITE_HOSTS`** (`siteUrlVeilig()`). De Site URL is zelf een terugkeeradres:
+alles met hetzelfde schema, dezelfde host en dezelfde poort komt erdoor zonder de
+lijst. Draai daarom eerst `npm run auth:urls` en lees *Site URL straks*.
 
 ⚠️ **Hier stond tot 25-08-2026 dat dit niet via een API of de CLI kon en een
 dashboardhandeling was.** Dat gold toen het opgeschreven werd en niet meer sinds
@@ -1905,8 +1923,8 @@ bundel belandt.
 doet een PATCH met de héle `uri_allow_list`, dus wat je in het dashboard toevoegt
 is weg zodra `--zet` opnieuw draait — en je ziet dat niet gebeuren, want het
 script vergelijkt de uitkomst met zíjn eigen lijst en die klopt dan gewoon. Zet
-een nieuw adres dus bij `REDIRECTS` in `scripts/auth-urls.mjs`, met de reden
-erbij.
+een nieuw adres dus in `redirectsVoor()` in `scripts/auth-urls.mjs`, met de reden
+erbij. Een eigen schema (`iets://`) maakt de test rood; zie hierboven.
 
 ⚠️ **Wat er kapot was zolang dit niet stond:** de bevestigingslink in een
 aanmeldmail wees naar het oude adres. De app gebruikt `signUp` met
