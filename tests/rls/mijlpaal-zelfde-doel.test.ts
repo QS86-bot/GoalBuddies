@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays, now, userCycle, type IsoDate, type TimeZone } from '../../src/shared/time';
 
 import { adminDb, createTestUser, removeTestUsers, rlsTestsConfigured, type TestUser } from './harness';
+import { proefId } from './proefid';
 import { psql } from './psql-stack';
 
 /**
@@ -40,7 +41,7 @@ const SETUP_TIMEOUT = 240_000;
 const TEST_TIMEOUT = 90_000;
 
 /** Een uuid die gegarandeerd geen mijlpaal is. */
-const NIEMANDS_ID = '00000000-0000-4000-8000-00000000a103';
+const NIEMANDS_ID = proefId(1);
 
 interface Fout {
   readonly code?: string;

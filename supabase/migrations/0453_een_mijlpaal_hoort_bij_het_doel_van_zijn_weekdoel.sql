@@ -111,9 +111,11 @@ begin
 end;
 $$;
 
--- 4. Index voor de opzoeking bij het wissen van een mijlpaal. De oude, partiële `(milestone_id)` blijft en dekt
---    die opzoeking al; deze dekt de foreign key zoals hij nu is, met beide kolommen (onwrikbare regel 11).
+-- 4. Index op de foreign key zoals hij nu is, met beide kolommen vooraan (onwrikbare regel 11). ⚠️ Niet partieel:
+--    `indexdekking_bewaking()` (0366) telt een gedeeltelijke index alleen als dekking bij een foreign key op één
+--    kolom met precies `<kolom> IS NOT NULL`; bij twee kolommen telt alleen een volledige. De oude, partiële
+--    `(milestone_id)`-indexen blijven staan.
 create index if not exists weekly_goals_doel_mijlpaal_idx
-  on public.weekly_goals (goal_id, milestone_id) where milestone_id is not null;
+  on public.weekly_goals (goal_id, milestone_id);
 create index if not exists weekly_plan_steps_doel_mijlpaal_idx
-  on public.weekly_plan_steps (goal_id, milestone_id) where milestone_id is not null;
+  on public.weekly_plan_steps (goal_id, milestone_id);
