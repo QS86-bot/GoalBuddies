@@ -25,12 +25,15 @@ import { psql } from './psql-stack';
  * IJKING — met de hand gedraaid op 31-12-2026, op de lokale stack:
  *
  *   A  het rollback-pad van 0453 afspelen (de foreign keys terug op één kolom)
- *      → rood: de vier toetsen "weigert …" en "een eigen tweede doel"; de twee
+ *      → rood: de drie toetsen "weigert …" en "een eigen tweede doel"; de drie
  *        "MUST-ALLOW"-toetsen blijven groen.
  *   B  alleen `weekly_plan_steps_milestone_id_fkey` terug op één kolom
  *      → rood: alleen "weigert een weekplanstap …".
  *   C  `weekly_goals_milestone_id_fkey` op `on delete set null` zonder kolomlijst
  *      → rood: alleen "MUST-ALLOW: wie zijn mijlpaal wist …" (`goal_id` is `not null`).
+ *   D  `weekly_plan_steps_insert` een conjunct geven die een vreemde én een verzonnen mijlpaal met 42501
+ *      weigert (de antwoorden zijn dan gelijk, maar de sleutel is niet geraakt)
+ *      → rood: alleen "weigert een weekplanstap …", op `opDeSleutel()`.
  */
 
 const SETUP_TIMEOUT = 240_000;
@@ -43,13 +46,23 @@ interface Fout {
   readonly code?: string;
   readonly message?: string;
   readonly details?: string;
+  readonly hint?: string | null;
 }
 
 /** De weigering zonder het id, dat de client zelf meegaf. Wat overblijft mag niets onderscheiden. */
 function vorm(fout: Fout | null, id: string): string {
   if (fout === null) return 'geland';
-  const tekst = `${fout.code ?? '?'} | ${fout.message ?? ''} | ${fout.details ?? ''}`;
+  const tekst = `${fout.code ?? '?'} | ${fout.message ?? ''} | ${fout.details ?? ''} | ${fout.hint ?? ''}`;
   return tekst.split(id).join('<id>');
+}
+
+/**
+ * ⚠️ Twee gelijke antwoorden zijn pas bewijs als de foreign key ze gaf (security-review QS8-1103, L1). Weigert de
+ *    policy allebei met 42501, dan zijn ze ook gelijk, en dan is de sleutel eronder niet geraakt.
+ */
+function opDeSleutel(fout: Fout | null, sleutel: string): void {
+  expect(fout?.code, `de weigering hoort van de foreign key te komen (kreeg "${fout?.message}")`).toBe('23503');
+  expect(fout?.message ?? '').toContain(sleutel);
 }
 
 let anna: TestUser;
@@ -124,6 +137,7 @@ describe.skipIf(!rlsTestsConfigured)('een mijlpaal hoort bij het doel van zijn w
       const niemand = await weekdoel(NIEMANDS_ID, 'niemands mijlpaal');
 
       expect(vreemd.error, 'de mijlpaal van bert hoort niet in het weekdoel van anna').not.toBeNull();
+      opDeSleutel(vreemd.error, 'weekly_goals_milestone_id_fkey');
       expect(
         vorm(vreemd.error, bertMijlpaal),
         'een bestaand id van een ander en een verzonnen id horen hetzelfde antwoord te geven (id-orakel)',
@@ -151,6 +165,7 @@ describe.skipIf(!rlsTestsConfigured)('een mijlpaal hoort bij het doel van zijn w
       const niemand = await zet(NIEMANDS_ID);
 
       expect(vreemd.error, 'omzetten naar de mijlpaal van bert hoort geweigerd').not.toBeNull();
+      opDeSleutel(vreemd.error, 'weekly_goals_milestone_id_fkey');
       expect(vorm(vreemd.error, bertMijlpaal)).toBe(vorm(niemand.error, NIEMANDS_ID));
 
       const { data: rij } = await adminDb().from('weekly_goals').select('milestone_id').eq('id', id).single();
@@ -171,7 +186,20 @@ describe.skipIf(!rlsTestsConfigured)('een mijlpaal hoort bij het doel van zijn w
       const niemand = await stap(NIEMANDS_ID);
 
       expect(vreemd.error, 'de mijlpaal van bert hoort niet in de weekplanstap van anna').not.toBeNull();
+      opDeSleutel(vreemd.error, 'weekly_plan_steps_milestone_id_fkey');
       expect(vorm(vreemd.error, bertMijlpaal)).toBe(vorm(niemand.error, NIEMANDS_ID));
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    'MUST-ALLOW: een weekplanstap met een mijlpaal van zijn eigen doel landt',
+    async () => {
+      const { error } = await anna.db
+        .from('weekly_plan_steps')
+        .insert({ goal_id: annaDoel, milestone_id: annaMijlpaal, title: 'eigen stap', order_index: 2 })
+        .select('id');
+      expect(error, `de eigen mijlpaal hoort te mogen: ${error?.message}`).toBeNull();
     },
     TEST_TIMEOUT,
   );
@@ -181,6 +209,7 @@ describe.skipIf(!rlsTestsConfigured)('een mijlpaal hoort bij het doel van zijn w
     async () => {
       const { error } = await weekdoel(annaTweedeMijlpaal, 'ander eigen doel');
       expect(error, 'de binding is aan het doel, niet aan de eigenaar').not.toBeNull();
+      opDeSleutel(error, 'weekly_goals_milestone_id_fkey');
     },
     TEST_TIMEOUT,
   );

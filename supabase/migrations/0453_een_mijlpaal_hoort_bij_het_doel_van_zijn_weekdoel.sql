@@ -41,7 +41,8 @@
 --   `(goal_id, milestone_id) → milestones (goal_id, id) on delete set null (milestone_id)`.
 --   Een mijlpaal van een ander doel en een verzonnen id falen nu op dezelfde sleutel met dezelfde code en dezelfde
 --   tekst; er valt niets meer te onderscheiden. `set null (milestone_id)` (Postgres 15) laat `goal_id` staan, dat
---   `not null` is. De namen van de constraints blijven, zodat PostgREST en `database.types.ts` dezelfde relatie zien.
+--   `not null` is. De namen van de constraints blijven, zodat PostgREST dezelfde relatie ziet en `database.types.ts`
+--   na `types:db` alleen in de kolommen van die twee relaties verandert.
 --
 -- ---------------------------------------------------------------------------
 

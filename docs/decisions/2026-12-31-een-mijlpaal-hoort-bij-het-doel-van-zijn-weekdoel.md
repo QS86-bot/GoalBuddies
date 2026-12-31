@@ -38,8 +38,9 @@ foreign key (goal_id, milestone_id) references milestones (goal_id, id) on delet
 ```
 
 op beide tabellen, met een unieke sleutel `milestones_goal_id_id_uniq (goal_id, id)` als doel. De constraints houden
-hun oude naam (`weekly_goals_milestone_id_fkey`, `weekly_plan_steps_milestone_id_fkey`), zodat PostgREST en
-`src/lib/database.types.ts` dezelfde relatie blijven zien.
+hun oude naam (`weekly_goals_milestone_id_fkey`, `weekly_plan_steps_milestone_id_fkey`), zodat PostgREST dezelfde relatie
+blijft zien (📏 security-review: vier embeddings geven 200) en `src/lib/database.types.ts` na `types:db` alleen in de
+`columns` van die twee relaties verandert.
 
 Waarom deze vorm het orakel sluit en niet alleen het schrijven: een mijlpaal van een ander doel en een id dat nergens
 bestaat falen nu op **dezelfde** sleutel, met dezelfde code (23503) en dezelfde tekst. Op het id na, dat de client
