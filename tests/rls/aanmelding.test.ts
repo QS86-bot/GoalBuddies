@@ -86,7 +86,7 @@ function meldAan(
   id: string,
   email: string,
   metadata: string,
-): { naam: string; avatar: string } | null {
+): { naam: string; avatar: string; onboarded: string } | null {
   const sql =
     `begin; ` +
     // ⚠️ QS8-1074: zet de testhulp uit die de suite voor 0447-gedrag laat
@@ -96,6 +96,7 @@ function meldAan(
     `insert into auth.users (id, email, raw_user_meta_data) ` +
     `values (:'id', :'email', :'meta'::jsonb); ` +
     `select coalesce(display_name, '${GEEN}') || '${SCHEIDING}' || coalesce(avatar_url, '') ` +
+    `|| '${SCHEIDING}' || coalesce(onboarded_at::text, '') ` +
     `from profiles where id = :'id'; ` +
     `rollback;`;
 
@@ -134,8 +135,8 @@ function meldAan(
   // ⚠️ `split` geeft `string | undefined` per element onder `noUncheckedIndexedAccess`.
   //    Een lege avatar is hier een geldige uitkomst — dat is precies wat de
   //    Google-test verwacht — dus die valt terug op de lege string.
-  const [naam = '', avatar = ''] = regel.split(SCHEIDING);
-  return { naam, avatar };
+  const [naam = '', avatar = '', onboarded = ''] = regel.split(SCHEIDING);
+  return { naam, avatar, onboarded };
 }
 
 const ID = (n: number): string => proefId(n);
@@ -160,6 +161,57 @@ describe.skipIf(!beschikbaar)('een aanmelding wordt een profiel', () => {
         'de URL van de provider staat in `avatar_url`, en die kolom verwacht een ' +
           'opslagpad — dat is precies wat `profiles_avatar_url_eigen_pad` weigert',
       ).toBe('');
+    },
+    TEST_TIMEOUT,
+  );
+
+  /**
+   * ⚠️⚠️ **De metadata zoals GoTrue haar voor Google schrijft — QS8-25.** De test
+   *    hierboven stuurt twee sleutels; een echte Google-aanmelding stuurt er tien,
+   *    met de foto twee keer (`avatar_url` én `picture`). Dit geval is wat er op
+   *    1-1 werkelijk binnenkomt zodra de provider aanstaat, en het pad dat daarna
+   *    loopt: een profielrij, zonder naam en zonder avatar, en nog niet onboarded,
+   *    zodat de routewacht (`bestemmingVoor`) naar `/onboarding/uitleg` stuurt en
+   *    de naamstap de naam vraagt.
+   *
+   * 📏 Gemeten op 30-12-2026 (alleen SELECT op productie): op `auth.users` staat
+   *    alleen `on_auth_user_created`, op `auth.identities` geen trigger, en
+   *    `md5(pg_get_functiondef(handle_new_user))` is op productie en op de lokale
+   *    stack gelijk (`d1d052fc…`). Deze test meet dus de functie die daar draait.
+   *
+   * ⚠️ De sleutels komen uit het formaat van GoTrue, niet van een echte login: er
+   *    is er nog nooit één geweest (`auth.identities` kent alleen `email`). De
+   *    trigger leest alleen `avatar_url`, dus een extra sleutel kan hier geen kwaad;
+   *    wat dit geval bewaakt is dat er ook in de toekomst niets uit deze vorm een
+   *    CHECK op `profiles` raakt.
+   *
+   * ⚠️ **Wat dit geval niet voedt** (security-review QS8-25, L1): `raw_app_meta_data`,
+   *    `email_confirmed_at` en een rij in `auth.identities`. De shim van de lokale
+   *    stack kent in `auth.users` alleen `id`, `email`, `raw_user_meta_data` en
+   *    `created_at`. Een trigger die ooit op de provider vertakt of op
+   *    `auth.identities` hangt, raakt deze test dus niet.
+   */
+  it(
+    'een volledige Google-aanmelding geeft een profiel zonder naam, avatar of onboarding',
+    () => {
+      const meta = JSON.stringify({
+        iss: 'https://accounts.google.com',
+        sub: '104857600000000000001',
+        name: 'Iemand Google',
+        email: 'iemand.google@gmail.com',
+        picture: 'https://lh3.googleusercontent.com/a/ACg8ocK=s96-c',
+        full_name: 'Iemand Google',
+        avatar_url: 'https://lh3.googleusercontent.com/a/ACg8ocK=s96-c',
+        provider_id: '104857600000000000001',
+        email_verified: true,
+        phone_verified: false,
+      });
+      const uit = meldAan(ID(9), 'iemand.google@gmail.com', meta);
+
+      expect(uit, 'de aanmelding met Google is mislukt; het account bestaat dan niet').not.toBeNull();
+      expect(uit?.naam, 'de naam komt uit de naamstap, niet van Google (0447)').toBe(GEEN);
+      expect(uit?.avatar, 'de URL van Google hoort niet in `avatar_url`, die kolom is een opslagpad').toBe('');
+      expect(uit?.onboarded, 'een nieuw Google-account slaat de onboarding over').toBe('');
     },
     TEST_TIMEOUT,
   );

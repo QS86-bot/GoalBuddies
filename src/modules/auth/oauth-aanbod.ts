@@ -22,6 +22,12 @@ import type { OAuthProvider } from './api';
  *    Google blijven verborgen tot ze werken; inloggen met e-mail blijft.** Dat was
  *    hier al zo, dus QS8-197 veranderde geen gedrag. Afdrukken van het aanmeld- en
  *    registratiescherm in `docs/afdrukken/qs8-197/`.
+ *
+ * ⚠️ **Sinds QS8-25 zet `.github/workflows/deploy-web.yml` de vlag op `aan`**, in
+ *    de droge én de echte deploy. Die regel komt pas op `main` nadat Quinten de
+ *    provider heeft aangezet (de PR blijft tot dan een draft). Gaat de provider
+ *    ooit uit, haal dan die twee regels weg. `tests/beloftes/aanmeldscherm-oauth.test.ts`
+ *    toetst dat de waarde in de workflow precies is wat deze functie als aan leest.
  */
 export const OAUTH_GOOGLE_VLAG = 'aan';
 
