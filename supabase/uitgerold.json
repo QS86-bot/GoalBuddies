@@ -1,8 +1,8 @@
 {
   "$toelichting": "De migratiestand van het productieproject, geschreven door `npm run register:controle` (dat is de kant die de service-role-key heeft). Met de hand bijwerken mag, maar dan meet je het ook echt — zie docs/decisions/2026-09-17-de-uitrolstand-is-een-gegeven-en-geen-alinea.md.",
   "project": "wehgocadxehottiiyvsc",
-  "hoogste": "0452",
-  "registerrijen": 455,
-  "gemeten": "2026-12-30",
-  "bron": "Export 14 (QS8-1073) door orchestrator U (cloud, 30-12, akkoord van Quinten via MC). Backup: de definities en md5 van de twee vervangen functies en een vingerafdruk van alle 78 tabellen. 0452 via de Supabase-connector (execute_sql) in één transactie met zijn registerregel; md5 van alle drie de functies gelijk aan het bestand. Daarna de web van c237ebea. Alleen lezend gemeten: max(version)=0452 en count(*)=455 (30-12 ~20:55 UTC)"
+  "hoogste": "0453",
+  "registerrijen": 456,
+  "gemeten": "2027-01-02",
+  "bron": "QS8-1103 (0453, de mijlpaal van een weekdoel hoort bij hetzelfde doel) staat sinds 02-01-2027 op productie. Alleen lezend gemeten door orchestrator U (cloud): max(version)=0453 en count(*)=456 (02-01 ~10:30 UTC). Bijgewerkt door bouwsessie B241."
 }
