@@ -3146,6 +3146,7 @@ export type Database = {
         Row: {
           afgehandeld_door: string | null
           afgehandeld_op: string | null
+          approval_id: string | null
           bericht_kopie: string | null
           created_at: string
           group_id: string
@@ -3161,6 +3162,7 @@ export type Database = {
         Insert: {
           afgehandeld_door?: string | null
           afgehandeld_op?: string | null
+          approval_id?: string | null
           bericht_kopie?: string | null
           created_at?: string
           group_id: string
@@ -3176,6 +3178,7 @@ export type Database = {
         Update: {
           afgehandeld_door?: string | null
           afgehandeld_op?: string | null
+          approval_id?: string | null
           bericht_kopie?: string | null
           created_at?: string
           group_id?: string
@@ -3201,6 +3204,13 @@ export type Database = {
             columns: ["afgehandeld_door"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_approval_id_fkey"
+            columns: ["approval_id"]
+            isOneToOne: false
+            referencedRelation: "completion_approvals"
             referencedColumns: ["id"]
           },
           {
@@ -4139,10 +4149,10 @@ export type Database = {
           },
           {
             foreignKeyName: "weekly_goals_milestone_id_fkey"
-            columns: ["milestone_id"]
+            columns: ["goal_id", "milestone_id"]
             isOneToOne: false
             referencedRelation: "milestones"
-            referencedColumns: ["id"]
+            referencedColumns: ["goal_id", "id"]
           },
         ]
       }
@@ -4216,10 +4226,10 @@ export type Database = {
           },
           {
             foreignKeyName: "weekly_plan_steps_milestone_id_fkey"
-            columns: ["milestone_id"]
+            columns: ["goal_id", "milestone_id"]
             isOneToOne: false
             referencedRelation: "milestones"
-            referencedColumns: ["id"]
+            referencedColumns: ["goal_id", "id"]
           },
           {
             foreignKeyName: "weekly_plan_steps_weekly_goal_id_fkey"
@@ -4737,6 +4747,7 @@ export type Database = {
       bevestigingen_van_mijn_weken: {
         Args: { p_weekly_goal_ids: string[] }
         Returns: {
+          approval_id: string
           avatar_url: string
           beoordelaar_bestaat: boolean
           bevestigd_op: string
@@ -5389,6 +5400,14 @@ export type Database = {
         }
         Returns: Json
       }
+      meld_zin_terug: {
+        Args: {
+          p_approval_id: string
+          p_reden?: string
+          p_toelichting?: string
+        }
+        Returns: Json
+      }
       meldingen_over: { Args: never; Returns: number }
       migratieregister: {
         Args: never
@@ -5595,6 +5614,7 @@ export type Database = {
           id: string
           meldingen_over_onderwerp: number
           onderwerp_naam: string
+          onderwerp_vertrokken: boolean
           reden: string
           soort: string
           status: string
