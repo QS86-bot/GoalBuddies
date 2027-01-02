@@ -1,5 +1,3 @@
-import { type SupabaseClient } from '@supabase/supabase-js';
-
 import { reportError } from '../../lib/observability';
 import { supabase } from '../../lib/supabase';
 import { type Resultaat } from '../../shared/api';
@@ -16,8 +14,7 @@ import { type Meldreden } from './veiligheid-schemas';
  *    een rij over je eigen week. `onderwerp` is de schrijver, zodat het scherm daarna "Ook blokkeren?" kan vragen
  *    (besluit Quinten 30-12-2026, V3); de eigenaar kon die id al lezen in `completion_approvals` (0100).
  *
- * ⚠️ **Typebrug: `meld_zin_terug` staat nog niet in de typen**, want 0452 staat nog niet op productie. Het register
- *    staat in `tests/beloftes/typebrug-register.ts`; tot de uitrol toetst `uitkomst()` het antwoord.
+ * ⚠️ `uitkomst()` toetst het antwoord: de typen zeggen `Json`, en dat is geen vorm.
  */
 export async function meldZinTerug(
   approvalId: string,
@@ -25,7 +22,7 @@ export async function meldZinTerug(
   toelichting: string,
 ): Promise<Resultaat<{ readonly onderwerp: string | null }>> {
   const schoon = schoneVrijeTekst(toelichting);
-  const { data, error } = await (supabase() as unknown as SupabaseClient).rpc('meld_zin_terug', {
+  const { data, error } = await supabase().rpc('meld_zin_terug', {
     p_approval_id: approvalId,
     p_reden: reden,
     ...(schoon === '' ? {} : { p_toelichting: schoon }),
